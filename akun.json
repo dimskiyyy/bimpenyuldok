@@ -44,6 +44,19 @@
     "iv": "aDAtnPu2tittpia1",
     "ct": "MCTAlp8NR/OiscWNeahtV3k4+snnlWSNPe4nOztzrcRMTqFDcc71gddG8RwjEVhPq3+tWw6rCrjQRgJEXZoAATcmucgzVgMeCiRRJF9v083apULFzi+5peF4itupz5jjyouzriUHq9bOmB9TMKy6JCEzcV34hTgQ9xrp7LsnWxZXA4kFV3BDjQ6n2G5Y0vtBAQEKBw=="
    }
+  },
+  {
+   "id": "828f4aec85f30826986f0ec5aa7fce26d911d3696ad96bebaa350ce8da6cd2a0",
+   "salt": "Co7zu6kWx1cZs1aP3ukcRg==",
+   "iter": 600000,
+   "wrap": {
+    "iv": "HKmU4POG2kVTEW3s",
+    "ct": "7pYxHNF6MCpxZXWFfEHsnNPlqoog2YxbZObdYdkCHDctvsxyV6G/2z37RVgriQbP"
+   },
+   "prof": {
+    "iv": "F008fXTeWTUCxTbR",
+    "ct": "UoDZzzBU+GPTn8hh0FIroKV88dtsNwO/PsAgxcoC84F3Ga3hFaFlLZ+vIqfKTrvlNWc5U2JQTijNStIAU1dcRr6LTVzTf/S1YW9GwNG5sl0tBwaaUKiHjq/sdpEIOJXoq1Nu8ibNgF8INgDzptLGnrj0KW7kxl7ZRZbnmpeGcm8L57hbnZALnHpEYt76ojcVI6tE8g=="
+   }
   }
  ],
  "dibuat": "2026-12-19T14:04:54.252Z"
