@@ -11,7 +11,9 @@ class GhError extends Error { constructor(msg, status = 400) { super(msg); this.
 
 const ghCfg = () => ({ branch: 'main', api: 'https://api.github.com', ...window.GH_CONFIG });
 const ghRepoUrl = (p = '') => `https://github.com/${ghCfg().owner}/${ghCfg().repo}${p}`;
-const R = p => `/repos/${encodeURIComponent(ghCfg().owner)}/${encodeURIComponent(ghCfg().repo)}${p}`;
+// site = repo situs (publik) tempat akun.json; tanpa site = repo data (privat)
+const ghTarget = site => (site ? { branch: 'main', ...ghCfg().site } : ghCfg());
+const R = (p, site) => { const t = ghTarget(site); return `/repos/${encodeURIComponent(t.owner)}/${encodeURIComponent(t.repo)}${p}`; };
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 
 // ---------- token ----------
@@ -47,14 +49,14 @@ const utf8ToB64 = t => bytesToB64(new TextEncoder().encode(t));
 function b64ToUtf8(b) { const bin = atob(String(b || '').replace(/\s/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
 
 // ---------- file di repo ----------
-async function ghGetText(path, ref) {
-  const d = await ghReq('GET', R(`/contents/${encPath(path)}?ref=${encodeURIComponent(ref || ghCfg().branch)}`));
+async function ghGetText(path, ref, site) {
+  const d = await ghReq('GET', R(`/contents/${encPath(path)}?ref=${encodeURIComponent(ref || ghTarget(site).branch)}`, site));
   let b64 = d.content;
-  if (!b64 && d.size > 0) b64 = (await ghReq('GET', R(`/git/blobs/${d.sha}`))).content; // file > 1 MB
+  if (!b64 && d.size > 0) b64 = (await ghReq('GET', R(`/git/blobs/${d.sha}`, site))).content; // file > 1 MB
   return { sha: d.sha, text: b64ToUtf8(b64) };
 }
-async function ghPut(path, b64, sha, message) {
-  const d = await ghReq('PUT', R(`/contents/${encPath(path)}`), { body: { message, content: b64, branch: ghCfg().branch, ...(sha ? { sha } : {}) } });
+async function ghPut(path, b64, sha, message, site) {
+  const d = await ghReq('PUT', R(`/contents/${encPath(path)}`, site), { body: { message, content: b64, branch: ghTarget(site).branch, ...(sha ? { sha } : {}) } });
   return d.content.sha;
 }
 const ghRaw = path => ghReq('GET', R(`/contents/${encPath(path)}?ref=${encodeURIComponent(ghCfg().branch)}`), { accept: 'application/vnd.github.raw', raw: true });
@@ -66,7 +68,7 @@ async function ghLogin(token) {
   let r;
   try { r = await ghReq('GET', R('')); }
   catch (e) { if (e.status === 404 || e.status === 403) throw new GhError(`Akun GitHub "${u.login}" belum punya akses ke repo data (${ghCfg().owner}/${ghCfg().repo}), atau token belum diberi izin untuk repo itu. Minta admin mengundang akun ini, lalu terima undangannya di GitHub.`, 403); throw e; }
-  gh.repo = r;
+  gh.repo = r; gh.mode = 'token';
   const p = r.permissions || {};
   gh.me = { username: u.login, nama: u.name || u.login, role: p.admin ? 'admin' : p.push || p.maintain ? 'editor' : 'viewer', avatar: u.avatar_url };
   return gh.me;
@@ -214,7 +216,8 @@ function ghRoutes() {
   const user = () => gh.me.username;
   return {
     'GET /api/me': () => ({ user: gh.me, roles: GH_ROLES }),
-    'POST /api/logout': () => { ghTokenClear(); gh.token = ''; gh.me = null; gh.db = null; return true; },
+    'POST /api/logout': () => { ghTokenClear(); ghSesiClear(); gh.token = ''; gh.me = null; gh.db = null; gh.K = null; gh.mode = ''; for (const u of gh.blob.values()) u.then(URL.revokeObjectURL, () => {}); gh.blob.clear(); return true; },
+    ...ghAkunRoutes(),
     'GET /api/data': async () => {
       const db = gh.db || await ghLoadDb();
       const years = new Set([...db.jobs, ...db.agenda].map(x => Number(x.tahun) || 2026));
@@ -428,43 +431,6 @@ function ghRoutes() {
     'GET /api/archive/:wi/:si': async ({ wi, si }) => {
       gh.archive ||= JSON.parse((await ghGetText('excel-archive.json')).text);
       const s = gh.archive[Number(wi)]?.sheets[Number(si)]; if (!s) throw new GhError('Sheet tidak ditemukan.', 404); return s;
-    },
-
-    // pengguna = kolaborator repo data
-    'GET /api/users': async () => {
-      needAdmin();
-      const roleOf = p => (p?.admin ? 'admin' : p?.push || p?.maintain ? 'editor' : 'viewer');
-      const roleOfInv = p => (p === 'admin' ? 'admin' : p === 'read' ? 'viewer' : 'editor');
-      const col = await ghReq('GET', R('/collaborators?per_page=100'));
-      let inv = []; try { inv = await ghReq('GET', R('/invitations?per_page=100')); } catch { /* abaikan */ }
-      return {
-        users: [
-          ...col.map(c => ({ username: c.login, nama: c.login, role: roleOf(c.permissions), aktif: true, avatar: c.avatar_url })),
-          ...inv.map(i => ({ username: i.invitee?.login || '(undangan)', nama: i.invitee?.login || '(undangan)', role: roleOfInv(i.permissions), aktif: false, undangan: i.id }))
-        ],
-        roles: GH_ROLES, org: gh.repo?.owner?.type === 'Organization'
-      };
-    },
-    'POST /api/users': async ({ b }) => {
-      needAdmin();
-      const u = ghStr(b.username, 39).trim().replace(/^@/, '');
-      if (!/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(u)) throw new GhError('Nama pengguna GitHub tidak valid.');
-      await ghReq('PUT', R(`/collaborators/${encodeURIComponent(u)}`), { body: { permission: b.role === 'admin' ? 'admin' : b.role === 'viewer' ? 'pull' : 'push' } });
-      return { username: u };
-    },
-    'PATCH /api/users/:u': async ({ u, b }) => {
-      needAdmin();
-      if (u === gh.me.username && b.role && b.role !== 'admin') throw new GhError('Tidak bisa menurunkan peran akun sendiri.');
-      if (b.undangan) await ghReq('PATCH', R(`/invitations/${encodeURIComponent(b.undangan)}`), { body: { permissions: b.role === 'admin' ? 'admin' : b.role === 'viewer' ? 'read' : 'write' } });
-      else await ghReq('PUT', R(`/collaborators/${encodeURIComponent(u)}`), { body: { permission: b.role === 'admin' ? 'admin' : b.role === 'viewer' ? 'pull' : 'push' } });
-      return true;
-    },
-    'DELETE /api/users/:u': async ({ u, b }) => {
-      needAdmin();
-      if (u === gh.me.username) throw new GhError('Tidak bisa menghapus akun sendiri.');
-      if (b?.undangan) await ghReq('DELETE', R(`/invitations/${encodeURIComponent(b.undangan)}`));
-      else await ghReq('DELETE', R(`/collaborators/${encodeURIComponent(u)}`));
-      return true;
     }
   };
 }

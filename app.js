@@ -287,7 +287,7 @@ window.addEventListener('hashchange', () => { closeNav(); render(); });
 
 async function boot() {
   try {
-    if (GH_MODE) { gh.token = ghTokenLoad(); if (!gh.token) throw new Error('belum masuk'); await ghLogin(gh.token); }
+    if (GH_MODE && !(await ghRestoreSesi())) { gh.token = ghTokenLoad(); if (!gh.token) throw new Error('belum masuk'); await ghLogin(gh.token); }
     const me = await api('GET', '/api/me');
     state.me = me.user; state.roles = me.roles;
     await loadData();

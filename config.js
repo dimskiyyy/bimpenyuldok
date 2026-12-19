@@ -2,5 +2,10 @@
 window.GH_CONFIG = {
   "owner": "dimskiyyy",
   "repo": "bimpenyuldok-data",
-  "branch": "main"
+  "branch": "main",
+  "site": {
+    "owner": "dimskiyyy",
+    "repo": "bimpenyuldok",
+    "branch": "main"
+  }
 };

@@ -396,17 +396,17 @@ function pageHistory(tab) {
 // =====================================================================
 const ROLE_OPTS = () => Object.entries(state.roles).map(([value, label]) => ({ value, label }));
 function pageUsers() {
-  if (GH_MODE) return pageUsersGh();
+  if (GH_MODE && gh.mode !== 'sandi') return pageUsersGh();
   if (!isAdmin()) return { title: 'Pengguna', html: emptyState('Halaman ini khusus admin.', '', 'lock') };
   const users = state.users?.users;
   return {
     title: 'Pengguna',
     html: `<div class="page-head"><div><h1>Pengguna</h1><p class="lead">Kelola siapa saja yang bisa masuk. <strong>Editor</strong> bisa menambah dan mengubah data, <strong>Hanya lihat</strong> tidak bisa mengubah apa pun, <strong>Admin</strong> juga bisa mengelola pengguna.</p></div><button type="button" class="btn" data-act="userNew">${icon('plus')}Tambah pengguna</button></div>
-    <div class="card">${!users ? loading() : `<div class="table-wrap"><table class="data"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Status</th><th>Terakhir masuk</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${users.map(u => `<tr><td><strong>${esc(u.nama)}</strong></td><td class="mono">${esc(u.username)}</td><td>${esc(state.roles[u.role] || u.role)}</td><td>${u.aktif ? '<span class="badge success">Aktif</span>' : '<span class="badge">Nonaktif</span>'}</td><td>${u.terakhirMasuk ? fmtDateTime(u.terakhirMasuk) : '<span class="muted">Belum pernah</span>'}</td><td class="actions"><button type="button" class="btn ghost icon sm" data-act="userEdit" data-id="${esc(u.username)}" aria-label="Ubah ${esc(u.nama)}">${icon('edit')}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`
+    <div class="card">${!users ? loading() : `<div class="table-wrap"><table class="data"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Status</th>${GH_MODE ? '' : '<th>Terakhir masuk</th>'}<th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${users.map(u => `<tr><td><strong>${esc(u.nama)}</strong></td><td class="mono">${esc(u.username)}</td><td>${esc(state.roles[u.role] || u.role)}</td><td>${u.aktif ? '<span class="badge success">Aktif</span>' : '<span class="badge">Nonaktif</span>'}</td>${GH_MODE ? '' : `<td>${u.terakhirMasuk ? fmtDateTime(u.terakhirMasuk) : '<span class="muted">Belum pernah</span>'}</td>`}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="userEdit" data-id="${esc(u.username)}" aria-label="Ubah ${esc(u.nama)}">${icon('edit')}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`
   };
 }
 function userForm(u) {
-  if (GH_MODE) return userFormGh(u);
+  if (GH_MODE && gh.mode !== 'sandi') return;
   formDialog({
     title: u ? `Ubah pengguna ${u.username}` : 'Tambah pengguna',
     fields: [
@@ -414,7 +414,7 @@ function userForm(u) {
       { name: 'nama', label: 'Nama lengkap', required: true },
       { name: 'role', label: 'Peran', type: 'select', options: ROLE_OPTS(), required: true },
       ...(u ? [{ name: 'aktif', label: 'Akun aktif (boleh masuk)', type: 'checkbox' }] : []),
-      { name: 'password', label: u ? 'Kata sandi baru (kosongkan bila tidak diganti)' : 'Kata sandi awal', type: 'password', required: !u, help: 'Minimal 8 karakter. Sampaikan ke pengguna secara langsung, lalu minta mereka menggantinya di menu Akun saya.' }
+      { name: 'password', label: u ? 'Kata sandi baru (kosongkan bila tidak diganti)' : 'Kata sandi awal', type: 'password', required: !u, help: `${GH_MODE ? 'Minimal 10 karakter, berisi huruf dan angka' : 'Minimal 8 karakter'}. Sampaikan ke pengguna secara langsung, lalu minta mereka menggantinya di menu Akun saya.` }
     ],
     values: u || { role: 'editor' },
     onSubmit: async v => {
@@ -427,17 +427,17 @@ function userForm(u) {
   });
 }
 function pageAccount() {
-  if (GH_MODE) return pageAccountGh();
+  if (GH_MODE && gh.mode !== 'sandi') return pageAccountGh();
   return {
     title: 'Akun saya',
     html: `<div class="page-head"><div><h1>Akun saya</h1><p class="lead">${esc(state.me.nama)} · <span class="mono">${esc(state.me.username)}</span> · ${esc(state.roles[state.me.role] || state.me.role)}</p></div><button type="button" class="btn secondary" data-act="logout">${icon('logout')}Keluar</button></div>
-    <div class="card" style="max-width:560px"><h2>Ganti kata sandi</h2><p class="muted small" style="margin-top:4px">Setelah diganti, perangkat lain yang masih masuk dengan akun ini akan otomatis keluar.</p>
+    <div class="card" style="max-width:560px"><h2>Ganti kata sandi</h2><p class="muted small" style="margin-top:4px">${GH_MODE ? 'Kata sandi baru berlaku untuk masuk berikutnya di perangkat mana pun.' : 'Setelah diganti, perangkat lain yang masih masuk dengan akun ini akan otomatis keluar.'}</p>
       <form class="form-grid" id="pw-form" style="margin-top:16px" novalidate>
         <div class="alert error" id="pw-err" role="alert" hidden></div>
         ${fieldHtml({ name: 'lama', label: 'Kata sandi saat ini', type: 'password', autocomplete: 'current-password', required: true })}
-        ${fieldHtml({ name: 'baru', label: 'Kata sandi baru', type: 'password', required: true, help: 'Minimal 8 karakter.' })}
+        ${fieldHtml({ name: 'baru', label: 'Kata sandi baru', type: 'password', required: true, help: GH_MODE ? 'Minimal 10 karakter, berisi huruf dan angka.' : 'Minimal 8 karakter.' })}
         ${fieldHtml({ name: 'ulang', label: 'Ulangi kata sandi baru', type: 'password', required: true })}
         <div><button class="btn" type="submit">${icon('check')}Simpan kata sandi</button></div>
-      </form></div>`
+      </form></div>${GH_MODE && isAdmin() ? ghKunciCard() : ''}`
   };
 }
