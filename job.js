@@ -9,6 +9,7 @@ function pageJob(id, tab) {
   const openTodos = j.todos.filter(t => !t.selesai).length;
   const tabs = [
     ['ringkasan', 'Ringkasan', 'chart'],
+    ...(isSuratJob(j) ? [['surat', 'Buat surat', 'file']] : []),
     ['alur', 'Alur kerja', 'flow', j.workflow.length],
     ['data', 'Data', 'table', j.tables.length],
     ['tugas', 'Tugas & catatan', 'note', openTodos || null],
@@ -17,7 +18,7 @@ function pageJob(id, tab) {
   ];
   if (!tabs.some(t => t[0] === tab)) tab = 'ringkasan';
   const base = `#/pekerjaan/${encodeURIComponent(j.id)}`;
-  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles }[tab](j);
+  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles, surat: jobSurat }[tab](j);
   return {
     title: j.singkat || j.nama,
     html: `

@@ -164,6 +164,32 @@ function ghCleanAgenda(b) {
   if ('tahun' in b) { const t = Number(b.tahun); if (!Number.isInteger(t) || t < 2000 || t > 2100) throw new GhError('Tahun tidak valid.'); o.tahun = t; }
   return o;
 }
+// ----- pegawai & surat tugas -----
+const ghIsoDate = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+const ghHhmm = v => (/^\d{2}:\d{2}$/.test(String(v || '')) ? String(v) : '');
+function ghCleanPegawai(b) {
+  const o = { nama: ghStr(b.nama, 150).trim(), nip: ghStr(b.nip, 30).replace(/\D/g, ''), pangkat: ghStr(b.pangkat, 100).trim(), jabatan: ghStr(b.jabatan, 200).trim(), unit: ghStr(b.unit, 150).trim() || 'Kanwil DJP Jakarta Pusat' };
+  if (!o.nama) throw new GhError('Nama pegawai wajib diisi.');
+  if (o.nip && o.nip.length !== 18) throw new GhError('NIP harus 18 digit.');
+  return o;
+}
+const GH_SURAT_TEKS = { kegiatan: 1000, peran: 100, tempat: 500, alamat: 1000, nomor: 100, yth: 300, dari: 300, sifat: 50, lampiran: 100, hal: 1000, dasarInstansi: 500, dasarNomor: 200, dasarHal: 1000, ttdJabatan: 300, ttdNama: 200, tembusan: 1000, catatan: 2000 };
+function ghCleanSurat(b) {
+  const o = {};
+  for (const [k, lim] of Object.entries(GH_SURAT_TEKS)) o[k] = ghStr(b[k], lim).trim();
+  for (const k of ['tanggal', 'tanggalAkhir', 'tanggalNd', 'dasarTanggal']) o[k] = ghIsoDate(b[k]);
+  for (const k of ['jamMulai', 'jamSelesai']) o[k] = ghHhmm(b[k]);
+  if (!o.kegiatan) throw new GhError('Nama kegiatan wajib diisi.');
+  if (!o.tanggal) throw new GhError('Tanggal tugas wajib diisi.');
+  if (!o.tempat) throw new GhError('Lokasi wajib diisi.');
+  if (o.tanggalAkhir && o.tanggalAkhir < o.tanggal) throw new GhError('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+  const peg = Array.isArray(b.pegawai) ? b.pegawai.slice(0, 50) : [];
+  if (!peg.length) throw new GhError('Pilih minimal satu pegawai.');
+  o.pegawai = peg.map(p => ({ id: ghStr(p.id, 40), ...ghCleanPegawai(p) }));
+  o.tahun = Number(o.tanggal.slice(0, 4));
+  if (b.jobId) o.jobId = ghStr(b.jobId, 80);
+  return o;
+}
 function ghCleanDrive(b, baru) {
   const o = {};
   if ('judul' in b || baru) o.judul = ghStr(b.judul, 200).trim();
@@ -222,7 +248,7 @@ function ghRoutes() {
       const db = gh.db || await ghLoadDb();
       const years = new Set([...db.jobs, ...db.agenda].map(x => Number(x.tahun) || 2026));
       for (const y of db.pengaturan?.tahunDibuka || []) years.add(Number(y));
-      return { pengaturan: db.pengaturan, meta: { diimporPada: db.meta?.diimporPada, sumber: db.meta?.sumber, headerAsli: db.meta?.headerAsli, impor: db.meta?.impor }, diubahPada: db.diubahPada || db.meta?.diimporPada, jobs: db.jobs, agenda: db.agenda, tahunList: [...years].sort(), jumlahSampah: db.trash.length };
+      return { pengaturan: db.pengaturan, meta: { diimporPada: db.meta?.diimporPada, sumber: db.meta?.sumber, headerAsli: db.meta?.headerAsli, impor: db.meta?.impor }, diubahPada: db.diubahPada || db.meta?.diimporPada, jobs: db.jobs, agenda: db.agenda, suratTugas: db.suratTugas || [], tahunList: [...years].sort(), jumlahSampah: db.trash.length };
     },
 
     'POST /api/jobs': ({ b }) => {
@@ -357,6 +383,33 @@ function ghRoutes() {
       return mut('hapus tautan drive', did, d => { const list = d.pengaturan?.drive || []; const i = list.findIndex(v => v.id === did); if (i < 0) throw new GhError('Tautan tidak ditemukan.', 404); const [x] = list.splice(i, 1); ghTrash(d, 'tautan drive', x.judul, x, 'drive'); return { value: true }; });
     },
 
+    // ----- daftar pegawai (untuk surat tugas) -----
+    'POST /api/pegawai': ({ b }) => {
+      needEdit();
+      return mut('tambah pegawai', b.nama, d => { d.pengaturan ||= {}; d.pengaturan.pegawai ||= []; const x = { id: ghUid('peg'), ...ghCleanPegawai(b) }; d.pengaturan.pegawai.push(x); return { value: x }; });
+    },
+    'PATCH /api/pegawai/:pid': ({ pid, b }) => {
+      needEdit();
+      return mut('ubah pegawai', pid, d => { const x = (d.pengaturan?.pegawai || []).find(v => v.id === pid); if (!x) throw new GhError('Pegawai tidak ditemukan.', 404); Object.assign(x, ghCleanPegawai({ ...x, ...b })); return { value: x }; });
+    },
+    'DELETE /api/pegawai/:pid': ({ pid }) => {
+      needEdit();
+      return mut('hapus pegawai', pid, d => { const list = d.pengaturan?.pegawai || []; const i = list.findIndex(v => v.id === pid); if (i < 0) throw new GhError('Pegawai tidak ditemukan.', 404); const [x] = list.splice(i, 1); ((jenis, judul, data, induk) => ghTrash(d, jenis, judul, data, induk))('pegawai', x.nama, x, { index: i }); return { value: true }; });
+    },
+    // ----- surat tugas (riwayat permohonan) -----
+    'POST /api/surat-tugas': ({ b }) => {
+      needEdit();
+      return mut('buat surat tugas', b.kegiatan, d => { d.suratTugas ||= []; const x = { id: ghUid('st'), ...ghCleanSurat(b), dibuat: new Date().toISOString(), oleh: user() }; d.suratTugas.push(x); return { value: x }; });
+    },
+    'PATCH /api/surat-tugas/:sid': ({ sid, b }) => {
+      needEdit();
+      return mut('ubah surat tugas', sid, d => { const i = (d.suratTugas || []).findIndex(v => v.id === sid); if (i < 0) throw new GhError('Surat tidak ditemukan.', 404); d.suratTugas[i] = { ...d.suratTugas[i], ...ghCleanSurat(b), diubah: new Date().toISOString(), diubahOleh: user() }; return { value: d.suratTugas[i] }; });
+    },
+    'DELETE /api/surat-tugas/:sid': ({ sid }) => {
+      needEdit();
+      return mut('hapus surat tugas', sid, d => { const list = d.suratTugas || []; const i = list.findIndex(v => v.id === sid); if (i < 0) throw new GhError('Surat tidak ditemukan.', 404); const [x] = list.splice(i, 1); ((jenis, judul, data, induk) => ghTrash(d, jenis, judul, data, induk))('surat tugas', x.kegiatan, x, { index: i }); return { value: true }; });
+    },
+
     'POST /api/agenda': ({ b }) => {
       needEdit();
       return mut('tambah agenda', b.nama, d => {
@@ -385,6 +438,8 @@ function ghRoutes() {
         if (t.jenis === 'pekerjaan') put(d.jobs, t.data);
         else if (t.jenis === 'agenda') put(d.agenda, t.data);
         else if (t.jenis === 'tautan drive') { d.pengaturan ||= {}; (d.pengaturan.drive ||= []).push(t.data); }
+        else if (t.jenis === 'pegawai') { d.pengaturan ||= {}; put(d.pengaturan.pegawai ||= [], t.data); }
+        else if (t.jenis === 'surat tugas') put(d.suratTugas ||= [], t.data);
         else {
           const j = d.jobs.find(x => x.id === ind.jobId);
           if (!j) throw new GhError('Pekerjaan induknya sudah dihapus. Pulihkan pekerjaannya terlebih dahulu.');
