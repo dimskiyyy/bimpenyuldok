@@ -18,6 +18,19 @@
     "iv": "Pu0+mhktHLhMmK4A",
     "ct": "nwJ8yfmb4FE0xQSSLYEwkiP9i9SmHHkc7vGAcT+W8DmOcmiWnvsZaaBqfzW7kta0H1oq2JSLz/lfiE1bU6d/4/dp7itxcv/b4KtHndnMfV036XHNIohueYjrionbH2L5hHgMihz0/sxmv8RKX7qjPIRjzTWiyfJUjY0QqPZ5KNGplAnJFn4nwNh8mrJxIwuZK/1LGw=="
    }
+  },
+  {
+   "id": "6de689dcbb26931b6a47aa9822cebe1b7af479e9f855d75a9c9a08eba98d2b15",
+   "salt": "wh8RlQOHqaPwRvEqcT1uPg==",
+   "iter": 600000,
+   "wrap": {
+    "iv": "H/V9YKzXMwHVVEaB",
+    "ct": "ltiRgA5irZDe1/ZcmkJwHv74y5fXlwYy/GUTswYvcT2EGwZgNOkCE57TdXHE3TIL"
+   },
+   "prof": {
+    "iv": "J7PE8+dpLtjtXqbj",
+    "ct": "uV9FLyv4WwKW6dKi/KAs47CGwxONsHIU0h7CulXdpnbVTfcpD/eDhklIpQPGSQa+Ta9dk962YD+t/l7XaKXvhGCDs2dtfxu3YezclT82ejBN+B1bVNaAa0iRxMBw5f+1tfjX/+bg2hnuOAlxrY2w35fhNJw//Z8FBkmMG9Uz5W/n3xusoM0dnPT9HEmXRei1Ayq3Xljr3JTbnW65GlA+xg=="
+   }
   }
  ],
  "dibuat": "2026-12-19T14:04:54.252Z"
