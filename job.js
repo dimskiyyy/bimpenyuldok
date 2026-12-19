@@ -65,7 +65,7 @@ function targetCard(j) {
   const ts = j.targets;
   return `<section class="card" aria-labelledby="h-tc">
     <div class="card-head"><div><h2 id="h-tc">Target & capaian ${yearOf(j)}</h2><p class="muted small">Dari sheet "Pelaksana Bimpenyuldok". Perbarui capaian tiap triwulan.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="targetsEdit" data-job="${j.id}">${icon('edit', 'sm')}Perbarui</button>` : ''}</div>
-    ${ts.length ? `<div class="legend" style="margin-bottom:12px"><span><i style="background:#94A3B8"></i>Target</span><span><i style="background:var(--color-success)"></i>Capaian ≥ target</span><span><i style="background:#D97706"></i>Capaian &lt; target</span></div>
+    ${ts.length ? `<div class="legend" style="margin-bottom:12px"><span><i style="background:#6B6575"></i>Target</span><span><i style="background:var(--color-success)"></i>Capaian ≥ target</span><span><i style="background:#D97706"></i>Capaian &lt; target</span></div>
     <div class="tc-list">${ts.map(t => {
       const max = Math.max(1, ...ts.map(x => Number(x.target) || 0), ...ts.map(x => Number(x.capaian) || 0));
       const hasC = isNum(t.capaian);
