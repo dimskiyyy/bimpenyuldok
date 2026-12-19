@@ -29,6 +29,7 @@ const ICONS = {
   upload: '<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
+  left: '<path d="m15 6-6 6 6 6"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
   link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
@@ -350,6 +351,7 @@ function pageFor(r) {
 
 // Muat data tambahan untuk halaman tertentu (sekali, lalu gambar ulang)
 function afterRender(r) {
+  if (!r[0]) galInit();
   const need = (key, url, fn) => { if (state[key] === null) { state[key] = undefined; api('GET', url).then(d => { state[key] = fn ? fn(d) : d; render({ keepScroll: true }); }).catch(e => { state[key] = null; toast(e.message, 'error'); }); } };
   if (r[0] === 'dokumen' || (r[0] === 'pekerjaan' && r[2] === 'lampiran')) need('files', '/api/files');
   if (r[0] === 'arsip') {

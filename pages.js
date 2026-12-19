@@ -150,10 +150,11 @@ function pageHome() {
   return {
     title: 'Beranda',
     html: `
-    <div class="page-head">
-      <div><h1>${salam}, ${esc(state.me.nama.split(' ')[0])}</h1><p class="lead">${esc(d.pengaturan?.subjudul || '')} — tahun ${y}. Data terakhir diperbarui ${esc(ago(d.diubahPada))}.</p></div>
-      ${canEdit() ? `<div class="row"><button type="button" class="btn secondary" data-act="newJob">${icon('plus')}Pekerjaan baru</button></div>` : ''}
-    </div>
+    ${(() => {
+      const head = `<div><h1>${salam}, ${esc(state.me.nama.split(' ')[0])}</h1><p class="lead">${esc(d.pengaturan?.subjudul || '')} — tahun ${y}. Data terakhir diperbarui ${esc(ago(d.diubahPada))}.</p></div>
+      ${canEdit() ? `<div class="row"><button type="button" class="btn secondary" data-act="newJob">${icon('plus')}Pekerjaan baru</button></div>` : ''}`;
+      return galeriHero(head) || `<div class="page-head">${head}</div>`;
+    })()}
     ${iku.length ? `<section aria-labelledby="h-iku"><div class="section-head"><h2 id="h-iku">Capaian IKU ${y}</h2><span class="legend"><span><i style="background:var(--color-success)"></i>Capaian</span><span><i style="background:var(--color-primary);width:3px"></i>Target periode</span></span></div>
       <div class="grid kpi">${iku.map(ikuCard).join('')}</div>
     </section>` : ringkas}
