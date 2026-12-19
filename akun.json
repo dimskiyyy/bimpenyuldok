@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "catatan": "Daftar akun dashboard (terenkripsi). Jangan diubah manual.",
+ "vault": {
+  "iv": "/ufiEkpOkFOGgh8B",
+  "ct": "RjecghV3vJBdxhBDJ3uT7hZ4o6drRjEH959bwGuwArmZU0pE7yb2iaV16f8Vg7GtIjp0WiGF8HZj/JscZcz8zefWQqVVHN5Kq3iiwSO/oRnaBXrpPfjojUt+VrBhcvTBPtshLWk2BPeOdwBZAQ=="
+ },
+ "users": [
+  {
+   "id": "0bd0156824933a4a1cadd5539d27f9cef1ba586428bab2993d6000bd8567deed",
+   "salt": "yzjVYGgA/U+dkaaUiEIxZg==",
+   "iter": 600000,
+   "wrap": {
+    "iv": "4hlKT+GPTkqd22qH",
+    "ct": "XpwiMI+yEsJIhc21UD7ostcATz2VPPyMLFV60qIWlGPoPuIY8U22npjaGFVKEPPq"
+   },
+   "prof": {
+    "iv": "Pu0+mhktHLhMmK4A",
+    "ct": "nwJ8yfmb4FE0xQSSLYEwkiP9i9SmHHkc7vGAcT+W8DmOcmiWnvsZaaBqfzW7kta0H1oq2JSLz/lfiE1bU6d/4/dp7itxcv/b4KtHndnMfV036XHNIohueYjrionbH2L5hHgMihz0/sxmv8RKX7qjPIRjzTWiyfJUjY0QqPZ5KNGplAnJFn4nwNh8mrJxIwuZK/1LGw=="
+   }
+  }
+ ],
+ "dibuat": "2026-12-19T14:04:54.252Z"
+}
