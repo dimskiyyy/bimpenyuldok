@@ -360,7 +360,7 @@ function afterRender(r) {
     }
   }
   if (r[0] === 'riwayat') { need('audit', '/api/audit?limit=500'); need('trash', '/api/trash'); }
-  if (r[0] === 'pengguna' && isAdmin()) need('users', '/api/users');
+  if (r[0] === 'pengguna' && isAdmin() && !(GH_MODE && gh.mode !== 'sandi')) need('users', '/api/users');
 }
 const emptyState = (msg, actionHtml = '', ic = 'info') => `<div class="empty">${icon(ic)}<p>${msg}</p>${actionHtml ? `<div style="margin-top:12px">${actionHtml}</div>` : ''}</div>`;
 const loading = () => '<div class="skel" style="height:200px"></div>';
