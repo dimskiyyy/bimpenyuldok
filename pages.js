@@ -80,7 +80,7 @@ function renderNav() {
   const iku = jobs.filter(j => j.jenis === 'IKU'), rutin = jobs.filter(j => j.jenis !== 'IKU');
   const jobLink = j => link(`pekerjaan/${encodeURIComponent(j.id)}`, j.singkat || j.nama, j.tipe === 'pengemasan' ? 'package' : j.jenis === 'IKU' ? 'target' : 'briefcase', is(`pekerjaan/${j.id}`), j.jenis === 'IKU' ? `<span class="nav-code">${esc(j.kode)}</span>` : '');
   $('#nav').innerHTML = `
-    <div>${link('', 'Beranda', 'home', cur === '')}${link('agenda', `Agenda ${y}`, 'calendar', is('agenda'))}${link('proyeksi', 'Pola dan proyeksi agenda', 'trend', is('proyeksi'))}${link('dokumen', 'Dokumen dan format surat', 'folder', is('dokumen'))}</div>
+    <div>${link('', 'Beranda', 'home', cur === '')}${link('agenda', `Agenda ${y}`, 'calendar', is('agenda'))}${link('proyeksi', 'Pola dan proyeksi agenda', 'trend', is('proyeksi'))}${link('kalkulator', 'Kalkulator IKU', 'chart', is('kalkulator'))}${link('dokumen', 'Dokumen dan format surat', 'folder', is('dokumen'))}</div>
     ${iku.length ? `<div class="nav-group"><div class="nav-title">Pekerjaan IKU ${y}</div>${iku.map(jobLink).join('')}</div>` : ''}
     <div class="nav-group"><div class="nav-title">${iku.length ? 'Pekerjaan rutin' : `Pekerjaan ${y}`}</div>${rutin.map(jobLink).join('') || `<p class="muted xs" style="padding:4px 12px">Belum ada pekerjaan di tahun ${y}.</p>`}</div>
     <div class="nav-group"><div class="nav-title">Data</div>${link('arsip', 'Arsip Excel asli', 'grid', is('arsip'))}${link('teks', 'Dokumen teks', 'file', is('teks'))}${link('riwayat', 'Riwayat dan tempat sampah', 'history', is('riwayat'))}${isAdmin() ? link('pengguna', 'Pengguna', 'users', is('pengguna')) : ''}</div>`;

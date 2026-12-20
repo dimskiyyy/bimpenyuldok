@@ -341,6 +341,7 @@ function pageFor(r) {
   if (p === 'pekerjaan') return pageJob(a, b || 'ringkasan');
   if (p === 'agenda') return pageAgenda();
   if (p === 'proyeksi') return pageProjection();
+  if (p === 'kalkulator') return pageKalkulator(a);
   if (p === 'dokumen') return pageDocs();
   if (p === 'teks') return pageTeks(a, b);
   if (p === 'arsip') return pageArchive(a, b);

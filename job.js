@@ -146,7 +146,7 @@ function widgetRelawan(j) {
       ${statBox('Capaian IKU', fmtPct(r.capaian), 'Sesuai ND-732/PJ.09/2026', true)}
       ${statBox('Capaian rekrutmen', fmtPct(rek, 1), `${fmtNum(r.pendayagunaan)} didayagunakan ÷ ${fmtNum(r.lulus)} lulus · target 80%`)}
       ${statBox('Capaian pendayagunaan', fmtPct(dg, 1), `${fmtNum(r.totalPiagam)} piagam ÷ ${fmtNum(r.pendayagunaan)} relawan · target 60%`)}
-      ${statBox('Indeks survei', fmtNum(r.indeksProporsional, 2), `Asli ${fmtNum(r.indeks, 2)} · ${fmtNum(r.responden)}/100 responden · target 4,2`)}
+      ${statBox('Indeks survei', fmtNum(r.indeksProporsional, 2), `Asli ${fmtNum(r.indeks, 2)} · ${fmtNum(r.responden)}/100 responden · target 4,1`)}
     </div>
     <p class="muted xs" style="margin-top:12px">Capaian rekrutmen dan pendayagunaan dihitung dari angka di tabel sesuai definisi pada Manual IKU.</p>
   </section>`;
