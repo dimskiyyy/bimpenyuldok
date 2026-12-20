@@ -355,6 +355,10 @@ function afterRender(r) {
   if (!r[0]) galInit();
   const need = (key, url, fn) => { if (state[key] === null) { state[key] = undefined; api('GET', url).then(d => { state[key] = fn ? fn(d) : d; render({ keepScroll: true }); }).catch(e => { state[key] = null; toast(e.message, 'error'); }); } };
   if (r[0] === 'dokumen' || (r[0] === 'pekerjaan' && r[2] === 'lampiran')) need('files', '/api/files');
+  if (r[0] === 'pekerjaan' && r[2] === 'dokumen' && GH_MODE) {
+    const j = findJob(decodeURIComponent(r[1])), y = j && yearOf(j);
+    if (y && state.teksIdx[y] === undefined) { state.teksIdx[y] = null; api('GET', `/api/teks/${y}`).then(d => { state.teksIdx[y] = d; render({ keepScroll: true }); }).catch(e => { state.teksIdx[y] = { galat: e.message }; render({ keepScroll: true }); }); }
+  }
   if (r[0] === 'teks') {
     const y = teksYear(r[1]);
     if (state.teksIdx[y] === undefined) { state.teksIdx[y] = null; api('GET', `/api/teks/${y}`).then(d => { state.teksIdx[y] = d; render({ keepScroll: true }); }).catch(e => { state.teksIdx[y] = { galat: e.message }; render({ keepScroll: true }); }); }

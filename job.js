@@ -14,11 +14,12 @@ function pageJob(id, tab) {
     ['data', 'Data', 'table', j.tables.length],
     ['tugas', 'Tugas & catatan', 'note', openTodos || null],
     ...(j.manual.length || j.jenis === 'IKU' ? [['manual', 'Manual IKU', 'book']] : []),
+    ...(GH_MODE && j.sumberTeks?.length ? [['dokumen', 'Dokumen', 'file']] : []),
     ['lampiran', 'Lampiran', 'clip', j.attachments.length || null]
   ];
   if (!tabs.some(t => t[0] === tab)) tab = 'ringkasan';
   const base = `#/pekerjaan/${encodeURIComponent(j.id)}`;
-  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles, surat: jobSurat }[tab](j);
+  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles, surat: jobSurat, dokumen: jobTeks }[tab](j);
   return {
     title: j.singkat || j.nama,
     html: `
@@ -362,6 +363,23 @@ function manualForm(j, m) {
 }
 
 // ---------------- Lampiran ----------------
+// Dokumen teks yang mengumpan pekerjaan ini (dicocokkan dari pola nama dokumen asli).
+function jobTeks(j) {
+  const y = yearOf(j), idx = state.teksIdx[y];
+  if (idx === undefined || idx === null) return loading();
+  if (idx.galat) return emptyState(esc(idx.galat));
+  const pola = j.sumberTeks.flatMap(p => { try { return [new RegExp(p, 'i')]; } catch { return []; } });
+  const docs = new Map();
+  for (const x of idx) if (pola.some(r => r.test(x.sumber))) (docs.get(x.sumber) || docs.set(x.sumber, []).get(x.sumber)).push(x);
+  const cari = state.ui.search.jobdoc || '', q = cari.trim().toLowerCase();
+  const list = [...docs].filter(([s]) => !q || s.toLowerCase().includes(q));
+  const link = (x, l) => `<a class="btn ghost sm" href="#/teks/${y}/${encodeURIComponent(x.keluaran)}">${esc(l)}</a>`;
+  const baris = list.slice(0, 200).map(([s, v]) => `<li style="align-items:flex-start">${icon('file', 'sm')}<div class="li-main"><div class="small" style="overflow-wrap:anywhere">${esc(s.split('/').pop())}</div><div class="muted xs" style="overflow-wrap:anywhere">${esc(s.split('/').slice(0, -1).join(' / '))}</div><div class="row" style="margin-top:4px">${v.map(x => link(x, x.sheet || 'Buka')).join('')}</div></div></li>`).join('');
+  return `<section class="card" aria-labelledby="h-teks"><div class="card-head"><div><h2 id="h-teks">Dokumen dari folder ${y}</h2><p class="muted small">${list.length} dari ${docs.size} dokumen${list.length > 200 ? ' · tampil 200 pertama, persempit dengan pencarian' : ''}</p></div></div>
+    <label class="search"><span class="sr-only">Cari dokumen pekerjaan</span>${icon('search')}<input class="input" type="search" placeholder="Cari nama dokumen…" value="${esc(cari)}" data-search="jobdoc"></label>
+    ${list.length ? `<ul class="list" style="margin-top:8px">${baris}</ul>` : emptyState('Tidak ada dokumen yang cocok.')}</section>`;
+}
+
 function jobFiles(j) {
   const imgs = j.attachments.filter(a => /^image\//.test(a.tipe));
   const others = j.attachments.filter(a => !/^image\//.test(a.tipe));
