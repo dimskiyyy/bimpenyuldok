@@ -663,7 +663,25 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
 }
 @media (prefers-reduced-motion: reduce) { .hero-slide.is-active img { animation: none; } .hero-slide { transition: none; } }
 
-/* Menu "Tambah data" yang ditonjolkan di tiap pekerjaan */
-.tab.tab-add { background: var(--color-accent); color: var(--color-on-primary); font-weight: 700; }
-.tab.tab-add:hover { background: var(--color-accent); color: var(--color-on-primary); filter: brightness(1.08); }
-.tab.tab-add[aria-current="page"] { background: var(--color-accent); box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-accent); }
+/* Tombol utama tiap pekerjaan */
+.btn.btn-add { background: var(--color-accent); color: var(--color-on-primary); border-color: transparent; font-weight: 700; }
+.btn.btn-add:hover { filter: brightness(1.08); }
+
+/* Menu aksi tambahan pada tabel */
+.more { position: relative; }
+.more > summary { list-style: none; cursor: pointer; }
+.more > summary::-webkit-details-marker { display: none; }
+.more-menu { position: absolute; right: 0; z-index: 5; display: grid; gap: 2px; padding: 6px; min-width: 220px; margin-top: 4px; background: var(--color-card); border: 1px solid var(--color-border-strong); border-radius: 14px; }
+.more-menu .btn { justify-content: flex-start; }
+
+/* Visual data: batang mendatar */
+.vz { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vz li { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; }
+.vz-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vz-t { height: 10px; border-radius: 4px; background: var(--color-muted); overflow: hidden; }
+.vz-f { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--color-accent); }
+.vz-f.ok { background: var(--color-success); }
+.vz-v { font-variant-numeric: tabular-nums; text-align: right; min-width: 3.5ch; }
+.vz-more, .vz-manual { margin-top: 8px; }
+.vz-more summary, .vz-manual summary { cursor: pointer; color: var(--color-muted-foreground); font-size: 13px; }
+.vz-more ul { margin-top: 8px; }

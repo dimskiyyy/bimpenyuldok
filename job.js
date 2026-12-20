@@ -7,20 +7,18 @@ function pageJob(id, tab) {
   const j = findJob(id);
   if (!j) return { title: 'Tidak ditemukan', html: emptyState('Pekerjaan tidak ditemukan. Mungkin sudah dihapus — cek Tempat sampah.', '<a class="btn" href="#/">Kembali ke Beranda</a>') };
   const openTodos = j.todos.filter(t => !t.selesai).length;
+  // Alamat lama tetap berfungsi setelah menu disatukan.
+  tab = { tugas: 'alur', manual: 'dokumen', lampiran: 'dokumen' }[tab] || tab;
   const tabs = [
     ['ringkasan', 'Ringkasan', 'chart'],
-    ...(canEdit() ? [['tambah', 'Tambah data', 'plus']] : []),
     ...(isSuratJob(j) ? [['surat', 'Buat surat', 'file']] : []),
-    ['alur', 'Alur kerja', 'flow', j.workflow.length],
-    ['data', 'Data', 'table', j.tables.length],
-    ['tugas', 'Tugas & catatan', 'note', openTodos || null],
-    ...(j.manual.length || j.jenis === 'IKU' ? [['manual', 'Manual IKU', 'book']] : []),
-    ...(GH_MODE && j.sumberTeks?.length ? [['dokumen', 'Dokumen', 'file']] : []),
-    ['lampiran', 'Lampiran', 'clip', j.attachments.length || null]
+    ['data', 'Data', 'table'],
+    ['alur', 'Alur & tugas', 'flow', openTodos || null],
+    ['dokumen', 'Dokumen', 'clip']
   ];
-  if (!tabs.some(t => t[0] === tab)) tab = 'ringkasan';
+  if (!tabs.some(t => t[0] === tab) && !(tab === 'tambah' && canEdit())) tab = 'ringkasan';
   const base = `#/pekerjaan/${encodeURIComponent(j.id)}`;
-  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles, surat: jobSurat, dokumen: jobTeks, tambah: jobInput }[tab](j);
+  const body = { ringkasan: jobSummary, alur: x => `<div class="stack">${jobFlow(x)}${jobTasks(x)}</div>`, data: jobData, surat: jobSurat, dokumen: jobDocs, tambah: jobInput }[tab](j);
   return {
     title: j.singkat || j.nama,
     html: `
@@ -33,10 +31,10 @@ function pageJob(id, tab) {
           <p class="muted" style="margin-top:8px;max-width:80ch;white-space:pre-line">${esc(j.ringkasan)}</p>
           <div class="row" style="margin-top:12px"><span class="muted small">PIC:</span>${picChips(j.pic) || '<span class="muted small">belum ditentukan</span>'}</div>
         </div>
-        ${canEdit() ? `<button type="button" class="btn secondary" data-act="jobEdit" data-job="${j.id}">${icon('edit')}Ubah info</button>` : ''}
+        ${canEdit() ? `<div class="row"><a class="btn btn-add" href="${base}/tambah"${tab === 'tambah' ? ' aria-current="page"' : ''}>${icon('plus')}Tambah data</a><button type="button" class="btn ghost icon" data-act="jobEdit" data-job="${j.id}" aria-label="Ubah info pekerjaan" title="Ubah info">${icon('edit')}</button></div>` : ''}
       </div>
     </div>
-    <nav class="tabs" aria-label="Bagian pekerjaan">${tabs.map(([k, l, ic, n]) => `<a class="tab${k === 'tambah' ? ' tab-add' : ''}" href="${base}/${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(ic, 'sm')}${l}${n ? ` <span class="count">${n}</span>` : ''}</a>`).join('')}</nav>
+    <nav class="tabs" aria-label="Bagian pekerjaan">${tabs.map(([k, l, ic, n]) => `<a class="tab" href="${base}/${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(ic, 'sm')}${l}${n ? ` <span class="count">${n}</span>` : ''}</a>`).join('')}</nav>
     ${body}`
   };
 }
@@ -47,6 +45,8 @@ function jobSummary(j) {
   if (j.jenis === 'IKU' || j.targets.length) parts.push(targetCard(j));
   const w = { pengemasan: widgetPengemasan, monev: widgetMonev, inklusi: widgetInklusi, relawan: widgetRelawan }[j.tipe];
   if (w) parts.push(w(j));
+  const visual = jobVisuals(j);
+  if (visual) parts.push(visual);
   const done = j.workflow.filter(x => x.status === 'selesai').length;
   const next = j.workflow.find(x => x.status !== 'selesai');
   const open = j.todos.filter(t => !t.selesai);
@@ -199,7 +199,8 @@ function flowForm(j, w) {
 
 // ---------------- Data (tabel) ----------------
 function jobData(j) {
-  return `<div class="stack">${j.tables.map(t => dataTable(j, t)).join('') || `<div class="card">${emptyState('Belum ada tabel data.')}</div>`}
+  const aktif = j.tables.find(t => t.id === state.ui.tabel?.[j.id]) || j.tables[0];
+  return `<div class="stack">${j.tables.length > 1 ? `<div class="filters" role="group" aria-label="Pilih tabel">${j.tables.map(t => `<button type="button" class="filter-chip" data-act="tablePick" data-job="${j.id}" data-id="${t.id}" aria-pressed="${t === aktif}">${esc(t.judul.length > 44 ? `${t.judul.slice(0, 42)}…` : t.judul)}</button>`).join('')}</div>` : ''}${aktif ? dataTable(j, aktif) : `<div class="card">${emptyState('Belum ada tabel data.')}</div>`}
     ${canEdit() ? `<div><button type="button" class="btn secondary" data-act="tableNew" data-job="${j.id}">${icon('plus')}Tambah tabel</button></div>` : ''}</div>`;
 }
 function dataTable(j, t) {
@@ -213,8 +214,11 @@ function dataTable(j, t) {
       ${canEdit() ? `<div class="row"><button type="button" class="btn ghost icon sm" data-act="tableEdit" data-job="${j.id}" data-id="${t.id}" aria-label="Atur kolom tabel ${esc(t.judul)}" title="Atur tabel">${icon('settings', 'sm')}</button></div>` : ''}</div>
     <div class="table-tools">
       ${t.baris.length > 6 ? `<label class="search"><span class="sr-only">Cari di tabel ${esc(t.judul)}</span>${icon('search')}<input class="input" type="search" placeholder="Cari di tabel…" value="${esc(state.ui.search[t.id] || '')}" data-search="${t.id}"></label>` : '<span class="grow"></span>'}
-      <button type="button" class="btn secondary sm" data-act="csv" data-job="${j.id}" data-id="${t.id}">${icon('download', 'sm')}CSV</button>
-      ${canEdit() ? `<button type="button" class="btn sm" data-act="rowNew" data-job="${j.id}" data-id="${t.id}">${icon('plus', 'sm')}Tambah baris</button><button type="button" class="btn secondary sm" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload', 'sm')}Tempel dari Excel</button>${/-C-bulanan$|hitung/.test(t.id) ? '' : `<button type="button" class="btn ghost sm" data-act="csvFormat" data-job="${j.id}" data-id="${t.id}" title="Unduh file kosong berisi judul kolom">${icon('download', 'sm')}Unduh format</button>`}` : ''}
+      ${canEdit() ? `<button type="button" class="btn sm" data-act="rowNew" data-job="${j.id}" data-id="${t.id}">${icon('plus', 'sm')}Tambah baris</button>` : ''}
+      <details class="more"><summary class="btn secondary sm">Lainnya</summary><div class="more-menu">
+        ${canEdit() ? `<button type="button" class="btn ghost sm" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload', 'sm')}Tempel dari Excel</button>${/-C-bulanan$|hitung/.test(t.id) ? '' : `<button type="button" class="btn ghost sm" data-act="csvFormat" data-job="${j.id}" data-id="${t.id}">${icon('file', 'sm')}Unduh format kosong</button>`}` : ''}
+        <button type="button" class="btn ghost sm" data-act="csv" data-job="${j.id}" data-id="${t.id}">${icon('download', 'sm')}Unduh CSV</button>
+      </div></details>
     </div>
     ${t.baris.length ? `<div class="table-wrap"><table class="data"><thead><tr>${t.kolom.map(c => `<th scope="col"${align(c)}${c.labelAsli ? ` title="${esc(c.labelAsli)}"` : ''}>${esc(c.label)}</th>`).join('')}<th><span class="sr-only">Aksi</span></th></tr></thead>
       <tbody>${rows.map(r => `<tr class="clickable" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}">${t.kolom.map(c => { const tx = cellText(c, r); return `<td${align(c)}>${c.type === 'textarea' || String(tx).length > 80 ? `<div class="clip">${esc(tx)}</div>` : esc(tx)}</td>`; }).join('')}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}" aria-label="${canEdit() ? 'Ubah' : 'Lihat'} baris">${icon(canEdit() ? 'edit' : 'eye', 'sm')}</button></td></tr>`).join('')}</tbody>
@@ -240,6 +244,11 @@ function rowForm(j, t, r) {
     deleteLabel: 'Hapus baris'
   });
 }
+// ---------------- Dokumen: arsip teks, lampiran, manual IKU ----------------
+function jobDocs(j) {
+  return `<div class="stack">${GH_MODE && j.sumberTeks?.length ? jobTeks(j) : ''}${jobFiles(j)}${j.manual.length || j.jenis === 'IKU' ? `<details class="card vz-manual"><summary><strong>Manual IKU</strong></summary><div style="margin-top:12px">${jobManual(j)}</div></details>` : ''}</div>`;
+}
+
 // ---------------- Tambah data (form per pekerjaan) ----------------
 function inputOptions(j) {
   return [
