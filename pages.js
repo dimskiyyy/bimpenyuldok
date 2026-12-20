@@ -134,11 +134,10 @@ function pageHome() {
   const iku = jobs.filter(j => j.jenis === 'IKU');
   const rutin = jobs.filter(j => j.jenis !== 'IKU');
   const open = sortAgenda(agAll.filter(a => !['Selesai', 'Batal'].includes(a.status)));
-  const agenda = (open.length ? open : sortAgenda(agAll).reverse()).slice(0, 7);
+  const agenda = (open.length ? open : sortAgenda(agAll).reverse()).slice(0, 5);
   const todos = jobs.flatMap(j => j.todos.filter(t => !t.selesai).map(t => ({ ...t, job: j })));
   const jam = new Date().getHours();
   const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam';
-  const imp = d.meta?.impor?.[y];
   const ringkas = !iku.length && agAll.length ? (() => {
     const st = s => agAll.filter(a => (a.status || 'Belum') === s).length;
     const kats = new Set(agAll.map(agendaKategori));
@@ -151,30 +150,25 @@ function pageHome() {
     title: 'Beranda',
     html: `
     ${(() => {
-      const head = `<div><h1>${salam}, ${esc(state.me.nama.split(' ')[0])}</h1><p class="lead">${esc(d.pengaturan?.subjudul || '')} — tahun ${y}. Data terakhir diperbarui ${esc(ago(d.diubahPada))}.</p></div>
-      ${canEdit() ? `<div class="row"><button type="button" class="btn secondary" data-act="newJob">${icon('plus')}Pekerjaan baru</button></div>` : ''}`;
+      const head = `<div><h1>${salam}, ${esc(state.me.nama.split(' ')[0])}</h1><p class="lead">Tahun ${y} · diperbarui ${esc(ago(d.diubahPada))}</p></div>`;
       return galeriHero(head) || `<div class="page-head">${head}</div>`;
     })()}
     ${iku.length ? `<section aria-labelledby="h-iku"><div class="section-head"><h2 id="h-iku">Capaian IKU ${y}</h2><span class="legend"><span><i style="background:var(--color-success)"></i>Capaian</span><span><i style="background:var(--color-primary);width:3px"></i>Target periode</span></span></div>
-      <div class="grid kpi">${iku.map(ikuCard).join('')}</div>
+      <div class="grid kpi home-iku">${iku.map(ikuCard).join('')}</div>
     </section>` : ringkas}
-    <div class="grid two section">
-      <section class="card" aria-labelledby="h-agenda">
-        <div class="card-head"><div><h2 id="h-agenda">${open.length ? 'Agenda berjalan' : 'Kegiatan terakhir'}</h2><p class="muted small">${open.length ? 'Agenda yang belum selesai' : `Semua agenda ${y} sudah selesai`}</p></div><a class="btn secondary sm" href="#/agenda">Semua agenda ${icon('right', 'sm')}</a></div>
-        ${agenda.length ? `<ul class="list">${agenda.map(a => `<li>${icon('calendar')}<div class="li-main"><div class="li-title">${esc(a.nama.split('\n')[0])}</div><div class="muted small">${esc(agendaWhen(a))}${a.pic ? ` · ${esc(a.pic.split('\n').join(', '))}` : ''}</div></div>${agendaStatusBadge(a.status)}</li>`).join('')}</ul>` : emptyState(`Belum ada agenda tahun ${y}.`)}
+    <div class="grid two section home-grid">
+      <section aria-labelledby="h-rutin"><div class="section-head"><h2 id="h-rutin">${iku.length ? 'Pekerjaan rutin' : `Pekerjaan ${y}`}</h2>${canEdit() ? `<button type="button" class="btn ghost sm" data-act="newJob">${icon('plus', 'sm')}Pekerjaan baru</button>` : ''}</div>
+        ${rutin.length ? `<div class="job-tiles">${rutin.map(j => `<a class="card card-link job-tile" href="#/pekerjaan/${encodeURIComponent(j.id)}"><span class="code">${esc(j.kode || '—')}</span><span class="job-tile-name">${esc(j.singkat || j.nama)}</span></a>`).join('')}</div>` : emptyState(`Belum ada pekerjaan di tahun ${y}.`)}
       </section>
-      <section class="card" aria-labelledby="h-todo">
-        <div class="card-head"><div><h2 id="h-todo">Tugas terbuka</h2><p class="muted small">${todos.length} tugas belum selesai</p></div></div>
-        ${todos.length ? `<ul class="list">${todos.slice(0, 8).map(t => `<li>${icon('flow')}<div class="li-main"><a class="li-title" href="#/pekerjaan/${encodeURIComponent(t.job.id)}/tugas" style="color:inherit;text-decoration:none;font-weight:400">${esc(t.teks)}</a><div class="muted xs">${esc(t.job.singkat || t.job.nama)}${t.tenggat ? ` · tenggat ${fmtDate(t.tenggat)}` : ''}</div></div></li>`).join('')}</ul>${todos.length > 8 ? `<p class="muted small" style="margin-top:8px">+${todos.length - 8} tugas lainnya di halaman masing-masing pekerjaan.</p>` : ''}` : emptyState('Tidak ada tugas terbuka.')}
-      </section>
-    </div>
-    <section class="section" aria-labelledby="h-rutin"><div class="section-head"><h2 id="h-rutin">${iku.length ? 'Pekerjaan rutin' : `Pekerjaan ${y}`}</h2></div>
-      ${rutin.length ? `<div class="grid three">${rutin.map(j => {
-        const done = j.workflow.filter(w => w.status === 'selesai').length;
-        return `<a class="card card-link" href="#/pekerjaan/${encodeURIComponent(j.id)}"><div class="row between"><span class="code">${esc(j.kode)}</span><span class="muted xs">${j.workflow.length} langkah${done ? ` · ${done} selesai` : ''}</span></div><h3 style="margin-top:10px">${esc(j.nama)}</h3><p class="muted small" style="margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(j.ringkasan)}</p><div class="row" style="margin-top:12px">${picChips(j.pic)}</div></a>`;
-      }).join('')}</div>` : emptyState(`Belum ada pekerjaan di tahun ${y}.`, canEdit() ? `<button type="button" class="btn secondary" data-act="newJob">${icon('plus')}Pekerjaan baru</button>` : '')}
-    </section>
-    <p class="muted xs section">${imp ? `Sumber ${y}: ${imp.file.length} file Excel di folder ${esc(imp.folder)} + tanggal kegiatan dari dokumen (diimpor ${fmtDateTime(imp.pada)}).` : y === 2026 ? `Sumber awal: ${(d.meta?.sumber || []).map(s => esc(s.split('/').pop())).join(' · ')} (diimpor ${fmtDateTime(d.meta?.diimporPada)}).` : ''} Isi asli Excel tersimpan utuh di menu <a href="#/arsip">Arsip Excel asli</a>.</p>`
+      <div class="stack">
+        <section class="card" aria-labelledby="h-agenda">
+          <div class="card-head"><h2 id="h-agenda">${open.length ? 'Agenda berjalan' : 'Kegiatan terakhir'}</h2><a class="btn ghost sm" href="#/agenda">Semua ${icon('right', 'sm')}</a></div>
+          ${agenda.length ? `<ul class="list">${agenda.map(a => `<li><div class="li-main"><div class="li-title one-line">${esc(a.nama.split('\n')[0])}</div><div class="muted xs">${esc(agendaWhen(a))}</div></div>${agendaStatusBadge(a.status)}</li>`).join('')}</ul>` : emptyState(`Belum ada agenda tahun ${y}.`)}
+        </section>
+        ${todos.length ? `<section class="card" aria-labelledby="h-todo"><div class="card-head"><h2 id="h-todo">Tugas terbuka</h2><span class="badge">${todos.length}</span></div>
+          <ul class="list">${todos.slice(0, 4).map(t => `<li><div class="li-main"><a class="li-title one-line" href="#/pekerjaan/${encodeURIComponent(t.job.id)}/alur" style="color:inherit;text-decoration:none;font-weight:400">${esc(t.teks)}</a><div class="muted xs">${esc(t.job.singkat || t.job.nama)}${t.tenggat ? ` · tenggat ${fmtDate(t.tenggat)}` : ''}</div></div></li>`).join('')}</ul></section>` : ''}
+      </div>
+    </div>`
   };
 }
 

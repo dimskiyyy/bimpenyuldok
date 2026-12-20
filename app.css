@@ -685,3 +685,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
 .vz-more, .vz-manual { margin-top: 8px; }
 .vz-more summary, .vz-manual summary { cursor: pointer; color: var(--color-muted-foreground); font-size: 13px; }
 .vz-more ul { margin-top: 8px; }
+
+/* Beranda ringkas */
+.hero { min-height: clamp(220px, 30vh, 300px); }
+.hero-text h1 { font-size: clamp(28px, 3.4vw, 44px); }
+.home-grid { align-items: start; }
+.home-grid > * { min-width: 0; }
+.job-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.job-tile { display: grid; gap: 8px; justify-items: start; padding: 16px; text-decoration: none; }
+.job-tile-name { font-weight: 600; }
+.one-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 640px) { .grid.home-iku { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .grid.home-iku { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
