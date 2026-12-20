@@ -29,7 +29,7 @@ function pageJob(id, tab) {
         <div class="grow">
           <div class="meta"><span class="code">${esc(j.kode || '—')}</span><span class="badge ${j.jenis === 'IKU' ? 'accent' : ''}">${j.jenis === 'IKU' ? 'Indikator Kinerja Utama' : 'Pekerjaan rutin'}</span></div>
           <h1 style="margin-top:10px">${esc(j.nama)}</h1>
-          <p class="muted" style="margin-top:8px;max-width:80ch">${esc(j.ringkasan)}</p>
+          <p class="muted" style="margin-top:8px;max-width:80ch;white-space:pre-line">${esc(j.ringkasan)}</p>
           <div class="row" style="margin-top:12px"><span class="muted small">PIC:</span>${picChips(j.pic) || '<span class="muted small">belum ditentukan</span>'}</div>
         </div>
         ${canEdit() ? `<button type="button" class="btn secondary" data-act="jobEdit" data-job="${j.id}">${icon('edit')}Ubah info</button>` : ''}
