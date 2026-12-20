@@ -213,7 +213,7 @@ function dataTable(j, t) {
     <div class="table-tools">
       ${t.baris.length > 6 ? `<label class="search"><span class="sr-only">Cari di tabel ${esc(t.judul)}</span>${icon('search')}<input class="input" type="search" placeholder="Cari di tabel…" value="${esc(state.ui.search[t.id] || '')}" data-search="${t.id}"></label>` : '<span class="grow"></span>'}
       <button type="button" class="btn secondary sm" data-act="csv" data-job="${j.id}" data-id="${t.id}">${icon('download', 'sm')}CSV</button>
-      ${canEdit() ? `<button type="button" class="btn sm" data-act="rowNew" data-job="${j.id}" data-id="${t.id}">${icon('plus', 'sm')}Tambah baris</button>` : ''}
+      ${canEdit() ? `<button type="button" class="btn sm" data-act="rowNew" data-job="${j.id}" data-id="${t.id}">${icon('plus', 'sm')}Tambah baris</button><button type="button" class="btn secondary sm" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload', 'sm')}Tempel dari Excel</button>` : ''}
     </div>
     ${t.baris.length ? `<div class="table-wrap"><table class="data"><thead><tr>${t.kolom.map(c => `<th scope="col"${align(c)}${c.labelAsli ? ` title="${esc(c.labelAsli)}"` : ''}>${esc(c.label)}</th>`).join('')}<th><span class="sr-only">Aksi</span></th></tr></thead>
       <tbody>${rows.map(r => `<tr class="clickable" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}">${t.kolom.map(c => { const tx = cellText(c, r); return `<td${align(c)}>${c.type === 'textarea' || String(tx).length > 80 ? `<div class="clip">${esc(tx)}</div>` : esc(tx)}</td>`; }).join('')}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}" aria-label="${canEdit() ? 'Ubah' : 'Lihat'} baris">${icon(canEdit() ? 'edit' : 'eye', 'sm')}</button></td></tr>`).join('')}</tbody>
@@ -239,6 +239,128 @@ function rowForm(j, t, r) {
     deleteLabel: 'Hapus baris'
   });
 }
+// ---------------- Tempel dari Excel ----------------
+// Salinan dari Excel berupa teks dipisah tab; sel berisi baris baru diapit tanda kutip.
+function parseTsv(text) {
+  const rows = []; let row = [], cell = '', quoted = false;
+  const s = text.replace(/\r\n?/g, '\n');
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (s[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === '\t') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  row.push(cell); rows.push(row);
+  return rows.filter(r => r.some(c => c.trim()));
+}
+// "1.234,5" / "1,234.5" / "4,98" / "Rp 57.000" -> angka; null bila bukan angka.
+function pasteNumber(v) {
+  let s = v.replace(/rp|%|\s/gi, '');
+  const dot = s.lastIndexOf('.'), comma = s.lastIndexOf(',');
+  if (dot >= 0 && comma >= 0) s = comma > dot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (/^-?[1-9]\d{0,2}([.,]\d{3}){2,}$/.test(s) || /^-?[1-9]\d{0,2}\.\d{3}$/.test(s)) s = s.replace(/[.,]/g, '');
+  else s = s.replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+}
+const PASTE_BULAN = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nov', 'des'];
+function pasteDate(v) {
+  let y, m, d, x;
+  if ((x = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) [, y, m, d] = x;
+  else if ((x = v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/))) [, d, m, y] = x;
+  else if ((x = v.match(/(\d{1,2})[ -]([a-z]+)[ -](\d{4})$/i))) { [, d, m, y] = x; m = PASTE_BULAN.indexOf(m.slice(0, 3).toLowerCase()) + 1; }
+  else return null;
+  const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const t = new Date(`${iso}T00:00:00Z`);
+  return !isNaN(t) && t.toISOString().startsWith(iso) ? iso : null;
+}
+const pasteKey = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Cocokkan kolom tempelan ke kolom tabel, lalu ubah nilai sesuai jenis kolom.
+function pasteRows(t, grid, pakaiJudul) {
+  const cols = t.kolom.filter(c => c.type !== 'computed');
+  let map = cols.slice(0, grid[0]?.length || 0);
+  if (pakaiJudul && grid.length) {
+    const used = new Set();
+    map = grid[0].map(h => {
+      const c = cols.find(c => !used.has(c.key) && pasteKey(h) && [c.label, c.labelAsli, c.key].some(n => pasteKey(n) === pasteKey(h)));
+      if (c) used.add(c.key);
+      return c || null;
+    });
+  }
+  const data = grid.slice(pakaiJudul ? 1 : 0);
+  let gagal = 0;
+  const rows = data.map(r => {
+    const out = {};
+    map.forEach((c, i) => {
+      if (!c) return;
+      const v = (r[i] ?? '').trim();
+      if (v === '' || v === '—') return;
+      let val = v;
+      if (c.type === 'number') val = pasteNumber(v);
+      else if (c.type === 'percent') { const n = pasteNumber(v); val = n === null ? null : n / 100; }
+      else if (c.type === 'date') val = pasteDate(v);
+      else if (c.type === 'select') val = (c.options || []).find(o => pasteKey(o) === pasteKey(v)) || v;
+      if (val === null) gagal++; else out[c.key] = val;
+    });
+    return out;
+  }).filter(o => Object.keys(o).length);
+  const lebar = Math.max(0, ...data.map(r => r.length));
+  const buang = pakaiJudul ? map.filter(c => !c).length : Math.max(0, lebar - cols.length);
+  return { rows, gagal, buang, map: map.filter(Boolean) };
+}
+function pasteHasHeader(t, grid) {
+  if (grid.length < 2) return false;
+  const names = new Set(t.kolom.flatMap(c => [c.label, c.labelAsli, c.key]).map(pasteKey).filter(Boolean));
+  const isi = grid[0].map(pasteKey).filter(Boolean);
+  return isi.length > 0 && isi.filter(h => names.has(h)).length * 2 >= isi.length;
+}
+
+function pasteForm(j, t) {
+  const MAKS = 500;
+  const urutan = t.kolom.filter(c => c.type !== 'computed').map(c => c.label).join(' · ');
+  const dlg = openDialog({
+    title: `Tempel dari Excel · ${t.judul}`, wide: true,
+    body: `<div class="alert info">${icon('info')}<div>Salin sel di Excel, lalu tempel di kotak ini. Kalau judul kolom ikut disalin, kolom dicocokkan berdasarkan nama; kalau tidak, urutannya harus: <strong>${esc(urutan)}</strong>.</div></div>
+      <div class="field" style="margin-top:12px"><label for="paste-box">Data dari Excel</label><textarea class="input" id="paste-box" rows="6" spellcheck="false" style="white-space:pre;font-family:ui-monospace,monospace;font-size:13px"></textarea></div>
+      <label class="check"><input type="checkbox" id="paste-head"> <span>Baris pertama adalah judul kolom</span></label>
+      <div data-preview aria-live="polite" style="margin-top:12px"></div>`,
+    foot: `<button type="button" class="btn secondary" data-close>Batal</button><button type="button" class="btn" data-save disabled>${icon('check')}Tambahkan</button>`
+  });
+  const box = $('#paste-box', dlg), head = $('#paste-head', dlg), prev = $('[data-preview]', dlg), save = $('[data-save]', dlg);
+  let rows = [];
+  const update = auto => {
+    const grid = parseTsv(box.value);
+    if (auto) head.checked = pasteHasHeader(t, grid);
+    const r = pasteRows(t, grid, head.checked);
+    rows = r.rows;
+    const lebih = rows.length > MAKS;
+    save.disabled = !rows.length || lebih;
+    save.innerHTML = `${icon('check')}Tambahkan${rows.length ? ` ${rows.length} baris` : ''}`;
+    const notes = [
+      lebih && `Maksimal ${MAKS} baris sekali tempel. Bagi menjadi beberapa kali.`,
+      r.buang && `${r.buang} kolom tidak cocok dengan tabel dan diabaikan.`,
+      r.gagal && `${r.gagal} sel tidak terbaca sebagai angka atau tanggal dan akan dikosongkan.`
+    ].filter(Boolean);
+    prev.innerHTML = !grid.length ? '' : !rows.length ? '<p class="muted small">Belum ada baris yang cocok. Periksa judul kolom atau hilangkan centang di atas.</p>'
+      : `${notes.length ? `<div class="alert error" style="margin-bottom:8px">${icon('alert')}<div>${notes.map(esc).join('<br>')}</div></div>` : ''}
+        <p class="muted small">Pratinjau ${Math.min(rows.length, 8)} dari ${rows.length} baris:</p>
+        <div class="table-wrap"><table class="data"><thead><tr>${r.map.map(c => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 8).map(o => `<tr>${r.map.map(c => `<td><div class="clip">${esc(cellText(c, o))}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  };
+  box.addEventListener('input', () => update(true));
+  head.addEventListener('change', () => update(false));
+  save.onclick = async () => {
+    save.disabled = true; save.innerHTML = '<span class="spinner" aria-hidden="true"></span>Menyimpan…';
+    try { await act(() => api('POST', `/api/jobs/${j.id}/tables/${t.id}/rows/bulk`, { rows }), `${rows.length} baris ditambahkan.`); dlg.close(); }
+    catch { update(false); /* toast sudah tampil */ }
+  };
+  box.focus();
+}
+
 const COL_TYPE_LABEL = { text: 'Teks pendek', textarea: 'Teks panjang', number: 'Angka', percent: 'Persen', date: 'Tanggal', select: 'Pilihan' };
 function tableForm(j, t) {
   const cols = t ? t.kolom.map(c => ({ ...c })) : [{ key: '', label: 'Uraian', type: 'text' }, { key: '', label: 'Keterangan', type: 'textarea' }];

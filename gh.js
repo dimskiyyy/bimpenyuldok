@@ -305,6 +305,12 @@ function ghRoutes() {
       needEdit();
       return mut('tambah baris', `${id}/${tid}`, d => { const j = ghFindJob(d, id); const t = ghFindTable(j, tid); const row = { id: ghUid('r'), ...ghCleanRow(t, b), _dibuat: new Date().toISOString(), _oleh: user() }; t.baris.push(row); ghTouch(j); return { value: row }; });
     },
+    'POST /api/jobs/:id/tables/:tid/rows/bulk': ({ id, tid, b }) => {
+      needEdit();
+      const rows = Array.isArray(b.rows) ? b.rows : [];
+      if (!rows.length || rows.length > 500) throw new GhError('Jumlah baris harus 1 sampai 500.', 400);
+      return mut('tempel baris', `${id}/${tid}`, d => { const j = ghFindJob(d, id); const t = ghFindTable(j, tid); const now = new Date().toISOString(); for (const r of rows) t.baris.push({ id: ghUid('r'), ...ghCleanRow(t, r || {}), _dibuat: now, _oleh: user() }); ghTouch(j); return { value: { jumlah: rows.length } }; });
+    },
     'PATCH /api/jobs/:id/tables/:tid/rows/:rid': ({ id, tid, rid, b }) => {
       needEdit();
       return mut('ubah baris', `${id}/${tid}/${rid}`, d => {
