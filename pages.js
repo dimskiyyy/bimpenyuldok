@@ -127,6 +127,21 @@ function ikuCard(j) {
   </a>`;
 }
 
+// Kartu agenda dan tugas di Beranda: teks utuh, tugas dikelompokkan per pekerjaan.
+function homeAgenda(a) {
+  const job = a.jobId && findJob(a.jobId);
+  const isi = `<span class="home-text">${esc(a.nama.split('\n')[0])}</span><span class="home-meta">${agendaStatusBadge(a.status)}<span>${esc(agendaWhen(a))}</span>${job ? `<span>${esc(job.singkat || job.nama)}</span>` : ''}</span>`;
+  return `<li>${job ? `<a href="#/pekerjaan/${encodeURIComponent(job.id)}">${isi}</a>` : `<div>${isi}</div>`}</li>`;
+}
+function homeTodos(j) {
+  const open = j.todos.filter(t => !t.selesai);
+  if (!open.length) return '';
+  const href = `#/pekerjaan/${encodeURIComponent(j.id)}/alur`;
+  return `<div class="home-group"><h3><a href="${href}">${esc(j.singkat || j.nama)}</a><span class="muted xs">${open.length} tugas</span></h3>
+    <ul class="home-list">${open.slice(0, 3).map(t => `<li><a href="${href}"><span class="home-text">${esc(t.teks)}</span>${t.tenggat ? `<span class="home-meta">Tenggat ${fmtDate(t.tenggat)}</span>` : ''}</a></li>`).join('')}</ul>
+    ${open.length > 3 ? `<a class="home-more" href="${href}">${open.length - 3} tugas lainnya</a>` : ''}</div>`;
+}
+
 function pageHome() {
   const d = state.data;
   const y = curYear();
@@ -163,10 +178,10 @@ function pageHome() {
       <div class="stack">
         <section class="card" aria-labelledby="h-agenda">
           <div class="card-head"><h2 id="h-agenda">${open.length ? 'Agenda berjalan' : 'Kegiatan terakhir'}</h2><a class="btn ghost sm" href="#/agenda">Semua ${icon('right', 'sm')}</a></div>
-          ${agenda.length ? `<ul class="list">${agenda.map(a => `<li><div class="li-main"><div class="li-title one-line">${esc(a.nama.split('\n')[0])}</div><div class="muted xs">${esc(agendaWhen(a))}</div></div>${agendaStatusBadge(a.status)}</li>`).join('')}</ul>` : emptyState(`Belum ada agenda tahun ${y}.`)}
+          ${agenda.length ? `<ul class="home-list">${agenda.map(homeAgenda).join('')}</ul>` : emptyState(`Belum ada agenda tahun ${y}.`)}
         </section>
         ${todos.length ? `<section class="card" aria-labelledby="h-todo"><div class="card-head"><h2 id="h-todo">Tugas terbuka</h2><span class="badge">${todos.length}</span></div>
-          <ul class="list">${todos.slice(0, 4).map(t => `<li><div class="li-main"><a class="li-title one-line" href="#/pekerjaan/${encodeURIComponent(t.job.id)}/alur" style="color:inherit;text-decoration:none;font-weight:400">${esc(t.teks)}</a><div class="muted xs">${esc(t.job.singkat || t.job.nama)}${t.tenggat ? ` · tenggat ${fmtDate(t.tenggat)}` : ''}</div></div></li>`).join('')}</ul></section>` : ''}
+          ${jobs.map(homeTodos).join('')}</section>` : ''}
       </div>
     </div>`
   };

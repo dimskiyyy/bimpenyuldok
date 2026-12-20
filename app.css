@@ -748,3 +748,14 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
 .copyright { position: fixed; left: 0; bottom: 0; z-index: 41; padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px)); font-size: 11px; color: var(--color-muted-foreground); background: #050506; border-top-right-radius: 10px; pointer-events: none; }
 .sidebar { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+/* Agenda dan tugas di Beranda */
+.home-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.home-list li > * { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--color-muted); color: inherit; text-decoration: none; }
+.home-list a:hover { outline: 1px solid var(--color-border-strong); }
+.home-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; }
+.home-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--color-muted-foreground); }
+.home-group + .home-group { margin-top: 18px; }
+.home-group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 13px; }
+.home-group h3 a { color: inherit; text-decoration: none; }
+.home-more { display: inline-block; margin-top: 8px; padding: 4px 12px; font-size: 13px; color: var(--color-muted-foreground); }
