@@ -6,7 +6,7 @@ const itemOf = (arr, el) => arr.find(x => x.id === el.dataset.id);
 
 const ACTIONS = {
   openNav, closeNav,
-  async logout() { try { await api('POST', '/api/logout'); } catch { /* tetap keluar */ } state.me = null; state.data = null; state.files = null; state.archive = null; state.sheet = {}; state.users = null; $('#app').innerHTML = ''; location.hash = '#/'; render(); },
+  async logout() { try { await api('POST', '/api/logout'); } catch { /* tetap keluar */ } state.me = null; state.data = null; state.files = null; state.archive = null; state.sheet = {}; state.kunci = null; state.teksBuka = {}; state.users = null; $('#app').innerHTML = ''; location.hash = '#/'; render(); },
   togglePw(el) { const inp = el.parentElement.querySelector('input'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.innerHTML = icon(show ? 'eyeOff' : 'eye'); el.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'); },
   openYear() { openYearDialog(); },
   agendaPast() { pastAgendaDialog(); },
@@ -125,7 +125,12 @@ document.addEventListener('input', e => {
 
 document.addEventListener('submit', async e => {
   const form = e.target;
-  if (form.dataset.form === 'inputData') {
+  if (form.dataset.form === 'bukaKunci') {
+    e.preventDefault();
+    const tombol = form.querySelector('button'); tombol.disabled = true;
+    try { await bukaKunci(form.sandi.value); render({ keepScroll: true }); }
+    catch (err) { tombol.disabled = false; form.sandi.select(); form.querySelector('[data-galat]').textContent = err.name === 'OperationError' ? 'Kata sandi salah.' : err.message; }
+  } else if (form.dataset.form === 'inputData') {
     e.preventDefault();
     inputSubmit(form);
   } else if (form.dataset.form === 'todoAdd') {

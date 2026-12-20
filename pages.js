@@ -368,7 +368,7 @@ function pageTeks(tahunS, fileS) {
   const list = idx.filter(x => !q || x.sumber.toLowerCase().includes(q));
   const baris = list.slice(0, 500).map(x => {
     const folder = x.sumber.split('/').slice(0, -1).join(' / ') || '(tingkat atas)';
-    return `<tr><td><div>${esc(x.sumber.split('/').pop())}</div><div class="muted xs">${esc(folder)}</div></td><td>${esc(teksJenis(x))}</td><td><a class="btn ghost sm" href="#/teks/${y}/${encodeURIComponent(x.keluaran)}">${icon('eye', 'sm')}Buka</a></td></tr>`;
+    return `<tr><td><div>${x.kunci ? `${icon('lock', 'sm')}<span class="sr-only">Terkunci: </span> ` : ''}${esc(x.sumber.split('/').pop())}</div><div class="muted xs">${esc(folder)}</div></td><td>${esc(teksJenis(x))}</td><td><a class="btn ghost sm" href="#/teks/${y}/${encodeURIComponent(x.keluaran)}">${icon('eye', 'sm')}Buka</a></td></tr>`;
   }).join('');
   return {
     title: 'Dokumen teks',
@@ -389,8 +389,14 @@ function teksViewer(y, idx, file) {
   let isi;
   if (f === undefined || f === null) isi = loading();
   else if (f.galat) isi = emptyState(esc(f.galat), '', 'alert');
-  else if (file.endsWith('.csv')) isi = teksTabel(f.teks);
-  else isi = `<pre class="pre" style="max-height:70vh;overflow:auto;font-size:13px">${esc(f.teks)}</pre>`;
+  else {
+    const terkunci = file.endsWith('.kunci');
+    const teks = !terkunci ? f.teks : state.kunci ? teksTerbuka(`${y}/${file}`, f.teks) : undefined;
+    if (teks === undefined) isi = formKunci();
+    else if (teks === null) isi = loading();
+    else if (file.replace(/\.kunci$/, '').endsWith('.csv')) isi = teksTabel(teks);
+    else isi = `<pre class="pre" style="max-height:70vh;overflow:auto;font-size:13px">${esc(teks)}</pre>`;
+  }
   return `<div class="card"><div class="card-head"><div><h2>${esc(judul)}</h2><p class="muted small">${meta ? esc(meta.sumber) : ''}</p></div><a class="btn secondary sm" href="#/teks/${y}">${icon('left', 'sm')}Kembali ke daftar</a></div>${isi}</div>`;
 }
 // CSV sederhana (menangani tanda kutip); hanya baris pertama yang ditampilkan agar ringan

@@ -501,8 +501,8 @@ function ghRoutes() {
       try { ({ text } = await ghGetText(`teks/${t}/_indeks.json`)); }
       catch (e) { if (e.status === 404) throw new GhError(`Belum ada teks untuk tahun ${t}.`, 404); throw e; }
       return JSON.parse(text).filter(x => x.keluaran).map(x => ({
-        sumber: x.sumber, keluaran: x.keluaran, sheet: x.sheet || null, halaman: x.halaman || null,
-        jenis: (x.keluaran.match(/\.([^.]+)$/)?.[1] || '').toLowerCase(),
+        sumber: x.sumber, keluaran: x.keluaran, sheet: x.sheet || null, halaman: x.halaman || null, kunci: !!x.kunci,
+        jenis: (x.keluaran.replace(/\.kunci$/, '').match(/\.([^.]+)$/)?.[1] || '').toLowerCase(),
       }));
     },
     'GET /api/teks/:tahun/:file': async ({ tahun, file }) => {
