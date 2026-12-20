@@ -743,3 +743,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
   .pm-step > summary .pm-title { flex-basis: calc(100% - 40px); }
   .pm-step > summary .badge { margin-left: 36px; }
 }
+
+/* Copyright di kiri bawah */
+.copyright { position: fixed; left: 0; bottom: 0; z-index: 41; padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px)); font-size: 11px; color: var(--color-muted-foreground); background: #050506; border-top-right-radius: 10px; pointer-events: none; }
+.sidebar { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
