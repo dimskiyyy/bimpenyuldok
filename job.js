@@ -11,6 +11,7 @@ function pageJob(id, tab) {
   tab = { tugas: 'alur', manual: 'dokumen', lampiran: 'dokumen' }[tab] || tab;
   const tabs = [
     ['ringkasan', 'Ringkasan', 'chart'],
+    ['peta', 'Peta proses', 'flow'],
     ...(isSuratJob(j) ? [['surat', 'Buat surat', 'file']] : []),
     ['data', 'Data', 'table'],
     ['alur', 'Alur & tugas', 'flow', openTodos || null],
@@ -18,7 +19,7 @@ function pageJob(id, tab) {
   ];
   if (!tabs.some(t => t[0] === tab) && !(tab === 'tambah' && canEdit())) tab = 'ringkasan';
   const base = `#/pekerjaan/${encodeURIComponent(j.id)}`;
-  const body = { ringkasan: jobSummary, alur: x => `<div class="stack">${jobFlow(x)}${jobTasks(x)}</div>`, data: jobData, surat: jobSurat, dokumen: jobDocs, tambah: jobInput }[tab](j);
+  const body = { ringkasan: jobSummary, alur: x => `<div class="stack">${jobFlow(x)}${jobTasks(x)}</div>`, peta: jobMap, data: jobData, surat: jobSurat, dokumen: jobDocs, tambah: jobInput }[tab](j);
   return {
     title: j.singkat || j.nama,
     html: `

@@ -45,6 +45,8 @@ const ACTIONS = {
   tableEdit(el) { const j = jobOf(el); tableForm(j, tableById(j, el.dataset.id)); },
   rowNew(el) { const j = jobOf(el); rowForm(j, tableById(j, el.dataset.id), null); },
   tablePick(el) { (state.ui.tabel ||= {})[el.dataset.job] = el.dataset.id; render({ keepScroll: true }); },
+  petaAll(el) { $$('details[data-peta]').forEach(d => { d.open = !!el.dataset.open || d.dataset.peta === 'proses'; }); },
+  petaTable(el) { (state.ui.tabel ||= {})[el.dataset.job] = el.dataset.id; location.hash = el.getAttribute('href'); },
   rowPaste(el) { const j = jobOf(el); pasteForm(j, tableById(j, el.dataset.id)); },
   rowOpen(el) { const j = jobOf(el); const t = tableById(j, el.dataset.id); rowForm(j, t, t.baris.find(r => r.id === el.dataset.row)); },
   csvFormat(el) { const j = jobOf(el); const t = tableById(j, el.dataset.id); exportCsv(j, { ...t, kolom: t.kolom.filter(c => c.type !== 'computed'), baris: [] }, 'format-'); },
