@@ -33,7 +33,7 @@ function galeriHero(inner) {
       <button type="button" class="hero-btn" data-gal="prev" aria-label="Foto sebelumnya">${icon('left', 'sm')}</button>
       <div class="hero-dots">${list.map((_, k) => `<button type="button" data-gal="go" data-k="${k}" aria-label="Tampilkan foto ${k + 1}"${k === GAL.i ? ' aria-current="true"' : ''}></button>`).join('')}</div>
       <span class="hero-count" aria-hidden="true">${GAL.i + 1}/${n}</span>
-      <button type="button" class="hero-btn" data-gal="pause" aria-pressed="${GAL.paused}" aria-label="${GAL.paused ? 'Putar slideshow' : 'Jeda slideshow'}">${GAL.paused ? galPlayIcon : galPauseIcon}</button>
+      <button type="button" class="hero-btn" data-gal="pause" aria-pressed="${GAL.paused}" aria-label="${GAL.paused ? 'Putar tayangan foto' : 'Jeda tayangan foto'}">${GAL.paused ? galPlayIcon : galPauseIcon}</button>
       <button type="button" class="hero-btn" data-gal="next" aria-label="Foto berikutnya">${icon('right', 'sm')}</button>
     </div>` : ''}
   </section>`;
@@ -84,7 +84,7 @@ document.addEventListener('click', e => {
   else if (act === 'pause') {
     GAL.paused = !GAL.paused;
     b.setAttribute('aria-pressed', String(GAL.paused));
-    b.setAttribute('aria-label', GAL.paused ? 'Putar slideshow' : 'Jeda slideshow');
+    b.setAttribute('aria-label', GAL.paused ? 'Putar tayangan foto' : 'Jeda tayangan foto');
     b.innerHTML = GAL.paused ? galPlayIcon : galPauseIcon;
     document.querySelector('[data-galeri] .hero-slides')?.setAttribute('aria-live', GAL.paused ? 'polite' : 'off');
   }

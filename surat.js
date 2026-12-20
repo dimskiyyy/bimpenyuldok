@@ -133,7 +133,7 @@ function jobSurat(j) {
   const riwayat = stSaved().filter(s => s.tahun === y).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
   return `<div class="grid st-grid">
     <section class="card" aria-labelledby="h-st-form">
-      <div class="card-head"><div><h2 id="h-st-form">${d._id ? 'Ubah permohonan' : 'Permohonan surat tugas baru'}</h2><p class="muted small">Isi yang ditandai *, pratinjau di samping langsung diperbarui.</p></div>${d._id ? `<button type="button" class="btn ghost sm" data-st-act="baru">${icon('plus', 'sm')}Baru</button>` : ''}</div>
+      <div class="card-head"><div><h2 id="h-st-form">${d._id ? 'Ubah permohonan' : 'Permohonan surat tugas baru'}</h2><p class="muted small">Isi kolom bertanda *; pratinjau di samping langsung diperbarui.</p></div>${d._id ? `<button type="button" class="btn ghost sm" data-st-act="baru">${icon('plus', 'sm')}Baru</button>` : ''}</div>
       <form class="form-grid" data-st-form novalidate>
         ${stField('kegiatan', 'Nama kegiatan / agenda', d, { type: 'textarea', required: true, placeholder: 'mis. Bimbingan Teknis Percepatan Pelaporan Progress Revitalisasi Sekolah Dasar Tahun 2026 Tahap 2' })}
         <div class="st-two">${stField('tanggal', 'Tanggal tugas', d, { type: 'date', required: true })}${stField('tanggalAkhir', 'Sampai tanggal', d, { type: 'date', help: 'Kosongkan bila satu hari' })}</div>
@@ -172,8 +172,8 @@ function jobSurat(j) {
     </section>
   </div>
   <section class="card" aria-labelledby="h-st-hist" style="margin-top:16px">
-    <div class="card-head"><div><h2 id="h-st-hist">Riwayat permohonan ${y}</h2><p class="muted small">${riwayat.length} surat tersimpan. Buka untuk mengubah, atau duplikat untuk kegiatan serupa.</p></div></div>
-    ${riwayat.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Tanggal tugas</th><th>Kegiatan</th><th>Pegawai</th><th>Lokasi</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${riwayat.map(s => `<tr><td style="white-space:nowrap">${esc(stHariTanggal(s.tanggal, s.tanggalAkhir))}</td><td>${esc(s.kegiatan)}</td><td>${s.pegawai.map(p => esc(p.nama)).join(', ')}</td><td>${esc(s.tempat)}</td><td class="actions" style="white-space:nowrap"><button type="button" class="btn ghost icon sm" data-st-act="buka" data-id="${s.id}" aria-label="Buka ${esc(s.kegiatan)}" title="Buka">${icon('edit')}</button><button type="button" class="btn ghost icon sm" data-st-act="duplikat" data-id="${s.id}" aria-label="Duplikat ${esc(s.kegiatan)}" title="Duplikat">${icon('plus')}</button>${canEdit() ? `<button type="button" class="btn ghost icon sm" data-st-act="hapus" data-id="${s.id}" aria-label="Hapus ${esc(s.kegiatan)}" title="Hapus">${icon('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : emptyState('Belum ada permohonan tersimpan untuk tahun ini.')}
+    <div class="card-head"><div><h2 id="h-st-hist">Riwayat permohonan ${y}</h2><p class="muted small">${riwayat.length} surat tersimpan. Buka untuk mengubah, atau gandakan untuk kegiatan serupa.</p></div></div>
+    ${riwayat.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Tanggal tugas</th><th>Kegiatan</th><th>Pegawai</th><th>Lokasi</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>${riwayat.map(s => `<tr><td style="white-space:nowrap">${esc(stHariTanggal(s.tanggal, s.tanggalAkhir))}</td><td>${esc(s.kegiatan)}</td><td>${s.pegawai.map(p => esc(p.nama)).join(', ')}</td><td>${esc(s.tempat)}</td><td class="actions" style="white-space:nowrap"><button type="button" class="btn ghost icon sm" data-st-act="buka" data-id="${s.id}" aria-label="Buka ${esc(s.kegiatan)}" title="Buka">${icon('edit')}</button><button type="button" class="btn ghost icon sm" data-st-act="duplikat" data-id="${s.id}" aria-label="Gandakan ${esc(s.kegiatan)}" title="Gandakan">${icon('plus')}</button>${canEdit() ? `<button type="button" class="btn ghost icon sm" data-st-act="hapus" data-id="${s.id}" aria-label="Hapus ${esc(s.kegiatan)}" title="Hapus">${icon('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : emptyState('Belum ada permohonan tersimpan untuk tahun ini.')}
   </section>`;
 }
 
@@ -219,7 +219,7 @@ const ST_ACTIONS = {
     const d = stDraft(j); if (!stCheck(d)) return;
     const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(stFileName(d))}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page Section1{size:21cm 29.7cm;margin:2cm 2.2cm 2cm 2.5cm}div.Section1{page:Section1}body{font-family:Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}</style></head><body><div class="Section1">${stLetterHtml(d)}</div></body></html>`;
     stDownload(new Blob(['\ufeff', html], { type: 'application/msword' }), `${stFileName(d)}.doc`);
-    toast('File Word diunduh.');
+    toast('Berkas Word diunduh.');
   },
   cetak(j) {
     const d = stDraft(j); if (!stCheck(d)) return;
@@ -259,7 +259,7 @@ function stPegawaiDialog() {
   const dlg = openDialog({
     title: 'Daftar pegawai', wide: true,
     body: `<p class="muted small">Daftar ini dipakai untuk mengisi tabel pegawai di surat. Perubahan tidak mengubah surat yang sudah tersimpan.</p>
-      <div class="table-wrap" style="margin-top:10px"><table class="data"><thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Gol.</th><th>Jabatan</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${list.map(p => `<tr><td><strong>${esc(p.nama)}</strong></td><td class="mono">${esc(p.nip)}</td><td>${esc(p.pangkat)}</td><td>${esc(p.jabatan)}</td><td class="actions"><button type="button" class="btn ghost icon sm" data-peg-edit="${esc(p.id)}" aria-label="Ubah ${esc(p.nama)}">${icon('edit')}</button></td></tr>`).join('') || `<tr><td colspan="5" class="muted">Belum ada pegawai.</td></tr>`}</tbody></table></div>`,
+      <div class="table-wrap" style="margin-top:10px"><table class="data"><thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Gol.</th><th>Jabatan</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>${list.map(p => `<tr><td><strong>${esc(p.nama)}</strong></td><td class="mono">${esc(p.nip)}</td><td>${esc(p.pangkat)}</td><td>${esc(p.jabatan)}</td><td class="actions"><button type="button" class="btn ghost icon sm" data-peg-edit="${esc(p.id)}" aria-label="Ubah ${esc(p.nama)}">${icon('edit')}</button></td></tr>`).join('') || `<tr><td colspan="5" class="muted">Belum ada pegawai.</td></tr>`}</tbody></table></div>`,
     foot: `<button type="button" class="btn secondary" data-close>Tutup</button><button type="button" class="btn" data-peg-new>${icon('plus')}Tambah pegawai</button>`
   });
   dlg.addEventListener('click', e => {

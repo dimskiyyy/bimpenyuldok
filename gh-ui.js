@@ -1,4 +1,4 @@
-/* Halaman khusus mode GitHub: masuk (nama pengguna & kata sandi, atau token untuk pemilik),
+/* Halaman khusus mode GitHub: masuk (nama pengguna dan kata sandi, atau token untuk pemilik),
    aktivasi login nama pengguna, dan perbarui kunci akses. */
 'use strict';
 
@@ -15,7 +15,7 @@ function tokenSteps() {
 }
 
 function renderLoginGh(app) {
-  document.title = 'Masuk · Dashboard Bimpenyuldok';
+  document.title = 'Masuk · Dasbor Bimpenyuldok';
   const prev = state.loginError; state.loginError = '';
   const modeToken = state.ui.loginToken;
   app.innerHTML = `
@@ -23,10 +23,10 @@ function renderLoginGh(app) {
     <div class="login-card">
       <div class="login-brand">
         <div class="logo-mark">${icon('chart', 'lg')}</div>
-        <div><div style="font-weight:700">Dashboard Bimpenyuldok</div><div class="muted xs">Seksi Bimbingan Penyuluhan dan Pengelolaan Dokumen</div></div>
+        <div><div style="font-weight:700">Dasbor Bimpenyuldok</div><div class="muted xs">Seksi Bimbingan Penyuluhan dan Pengelolaan Dokumen</div></div>
       </div>
       <h1>Masuk</h1>
-      <p class="muted small" style="margin-top:6px">${modeToken ? 'Khusus pemilik repo: masuk dengan token GitHub untuk mengaktifkan atau memulihkan login.' : 'Gunakan akun yang diberikan admin seksi.'}</p>
+      <p class="muted small" style="margin-top:6px">${modeToken ? 'Khusus pemilik repositori: masuk dengan token GitHub untuk mengaktifkan atau memulihkan fitur masuk.' : 'Gunakan akun yang diberikan admin seksi.'}</p>
       <form class="form-grid" id="login-form" style="margin-top:20px" novalidate>
         <div class="alert error" id="login-err" role="alert" ${prev ? '' : 'hidden'}>${prev ? `${icon('alert')}<div>${esc(prev)}</div>` : ''}</div>
         ${modeToken ? `
@@ -80,17 +80,17 @@ function renderLoginGh(app) {
   };
 }
 
-// Mode token (pemilik repo): aktifkan login nama pengguna & kata sandi
+// Mode token (pemilik repo): aktifkan login nama pengguna dan kata sandi
 function pageUsersGh() {
   if (!isAdmin()) return { title: 'Pengguna', html: emptyState('Halaman ini khusus admin.', '', 'lock') };
   return {
     title: 'Pengguna',
-    html: `<div class="page-head"><div><h1>Pengguna</h1><p class="lead">Aktifkan login dengan <strong>nama pengguna & kata sandi</strong> agar pegawai tidak perlu akun atau token GitHub.</p></div></div>
+    html: `<div class="page-head"><div><h1>Pengguna</h1><p class="lead">Aktifkan fitur masuk dengan <strong>nama pengguna dan kata sandi</strong> agar pegawai tidak perlu akun atau token GitHub.</p></div></div>
     <div class="card" style="max-width:640px">
-      <h2>Aktifkan login nama pengguna</h2>
+      <h2>Aktifkan masuk dengan nama pengguna</h2>
       <div class="stack small" style="margin-top:8px">
-        <p>Token GitHub yang Anda pakai sekarang akan menjadi <strong>kunci akses dashboard</strong>. Kunci itu disimpan terenkripsi di situs dan hanya bisa dibuka dengan kata sandi akun yang terdaftar.</p>
-        <p>Pastikan token ini punya izin <strong>Contents: Read and write</strong> untuk repo <span class="mono">${esc(ghCfg().repo)}</span>${ghCfg().site ? ` <strong>dan</strong> <span class="mono">${esc(ghCfg().site.repo)}</span>` : ''}, serta masa berlaku panjang.</p>
+        <p>Token GitHub yang Anda pakai sekarang akan menjadi <strong>kunci akses dasbor</strong>. Kunci itu disimpan terenkripsi di situs dan hanya bisa dibuka dengan kata sandi akun yang terdaftar.</p>
+        <p>Pastikan token ini punya izin <strong>Contents: Read and write</strong> untuk repositori <span class="mono">${esc(ghCfg().repo)}</span>${ghCfg().site ? ` <strong>dan</strong> <span class="mono">${esc(ghCfg().site.repo)}</span>` : ''}, serta masa berlaku panjang.</p>
       </div>
       <form class="form-grid" data-form="akunSetup" style="margin-top:16px" novalidate>
         <div class="alert error" role="alert" hidden></div>
@@ -107,12 +107,12 @@ function pageAccountGh() {
   return {
     title: 'Akun saya',
     html: `<div class="page-head"><div><h1>Akun saya</h1><p class="lead">Masuk dengan token GitHub · <span class="mono">${esc(state.me.username)}</span> · ${esc(GH_ROLES[state.me.role] || state.me.role)}</p></div><button type="button" class="btn secondary" data-act="logout">${icon('logout')}Keluar</button></div>
-    <div class="card" style="max-width:640px"><p class="small">Anda masuk memakai token GitHub milik pemilik repo. Untuk pemakaian sehari-hari, gunakan akun nama pengguna & kata sandi (menu <a href="#/pengguna">Pengguna</a>).</p></div>`
+    <div class="card" style="max-width:640px"><p class="small">Anda masuk memakai token GitHub milik pemilik repositori. Untuk pemakaian sehari-hari, gunakan akun nama pengguna dan kata sandi (menu <a href="#/pengguna">Pengguna</a>).</p></div>`
   };
 }
 // Admin (mode sandi): perbarui kunci akses GitHub dashboard
 function ghKunciCard() {
-  return `<div class="card" style="max-width:640px;margin-top:16px"><h2>Kunci akses GitHub dashboard</h2>
+  return `<div class="card" style="max-width:640px;margin-top:16px"><h2>Kunci akses GitHub untuk dasbor</h2>
     <p class="muted small" style="margin-top:4px">Semua akun memakai satu token GitHub yang tersimpan terenkripsi. Bila token mendekati kedaluwarsa atau perlu diganti (mis. setelah pegawai keluar), buat token baru lalu tempel di sini. Setelah itu hapus token lama di GitHub.</p>
     <details style="margin-top:8px"><summary style="cursor:pointer" class="small">Cara membuat token</summary>${tokenSteps()}</details>
     <form class="form-grid" data-form="gantiKunci" style="margin-top:12px" novalidate>
@@ -141,7 +141,7 @@ if (GH_MODE) {
         await api('POST', '/api/akun/setup', { username: form.username.value, nama: form.nama.value, password: form.password.value });
         state.me = gh.me; state.users = null;
         $('#app').innerHTML = ''; render();
-        toast('Login nama pengguna aktif. Mulai sekarang masuk dengan nama pengguna & kata sandi; tambahkan akun pegawai di sini.');
+        toast('Fitur masuk dengan nama pengguna sudah aktif. Mulai sekarang masuk dengan nama pengguna dan kata sandi; tambahkan akun pegawai di sini.');
       } else {
         await ghGantiKunci(form.token.value);
         form.reset(); toast('Kunci akses diperbarui. Hapus token lama di pengaturan GitHub.');

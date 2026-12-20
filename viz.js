@@ -47,7 +47,7 @@ const vzDset = (t, judul, total, selesai) => {
 
 // Tampilan khusus per tabel. Tabel tanpa entri memakai vzGeneric.
 const VZ = {
-  'tbl-feed-agenda': t => vzCard('Agenda Triwulan III & IV', vzList(t.baris.map(r => [r.k0, `${r.k3 || ''}`, r.k2]))),
+  'tbl-feed-agenda': t => vzCard('Agenda Triwulan III dan IV', vzList(t.baris.map(r => [r.k0, `${r.k3 || ''}`, r.k2]))),
   'tbl-feed-bulanan': t => {
     const st = r => (/batal/i.test(r.k5) ? 'Batal' : /sudah dilaksanakan|^sudah$/i.test(r.k5) ? 'Terlaksana' : 'Belum ada keterangan');
     const n = vzCount(t.baris.map(st)), of = l => n.find(x => x.l === l)?.v || 0;

@@ -1,4 +1,4 @@
-/* Dashboard Bimpenyuldok — aplikasi satu halaman tanpa framework. */
+/* Dasbor Bimpenyuldok — aplikasi satu halaman tanpa framework. */
 'use strict';
 
 // =====================================================================
@@ -204,7 +204,7 @@ function formDialog({ title, intro = '', fields, values = {}, submitLabel = 'Sim
   };
   btn.onclick = submit;
   form.onsubmit = e => { e.preventDefault(); submit(); };
-  if (onDelete) $('[data-del]', dlg).onclick = async () => { if (await confirmDialog({ title: deleteLabel, message: 'Data akan dipindahkan ke Tempat Sampah dan masih bisa dipulihkan dari menu Riwayat.', confirmLabel: 'Ya, hapus', danger: true })) { try { await onDelete(); dlg.close(); } catch { /* toast sudah tampil */ } } };
+  if (onDelete) $('[data-del]', dlg).onclick = async () => { if (await confirmDialog({ title: deleteLabel, message: 'Data akan dipindahkan ke tempat sampah dan masih bisa dipulihkan dari menu Riwayat.', confirmLabel: 'Ya, hapus', danger: true })) { try { await onDelete(); dlg.close(); } catch { /* toast sudah tampil */ } } };
   return dlg;
 }
 
@@ -328,7 +328,7 @@ function render(opts = {}) {
   catch (e) { console.error(e); html = `<div class="alert error">${icon('alert')}<div>Terjadi kesalahan saat menampilkan halaman: ${esc(e.message)}</div></div>`; title = 'Galat'; }
   main.innerHTML = ghRewrite(html);
   $('.topbar .title').textContent = title;
-  document.title = `${title} · Dashboard Bimpenyuldok`;
+  document.title = `${title} · Dasbor Bimpenyuldok`;
   if (changed && !opts.keepScroll) { window.scrollTo(0, 0); $('h1', main)?.setAttribute('tabindex', '-1'); $('h1', main)?.focus({ preventScroll: true }); }
   else window.scrollTo(0, y);
   $$('.tabs [aria-current]', main).forEach(t => t.scrollIntoView({ block: 'nearest', inline: 'nearest' }));

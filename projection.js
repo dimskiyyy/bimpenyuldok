@@ -146,7 +146,7 @@ function analyzeAgenda(target) {
     const exact = c.items.filter(i => i.iso);
     const sameDay = exact.length >= 2 && new Set(exact.map(i => i.iso.slice(5))).size === 1 && new Set(exact.map(i => i.y)).size >= 2;
     let usul;
-    if (sameDay) { const w = workday(`${target}-${exact[0].iso.slice(5)}`); usul = { iso: w.iso, alasan: `Selalu tanggal ${Number(exact[0].iso.slice(8))} ${BULAN_ID[c.m - 1]} di ${c.years.join(' & ')}`, notes: w.notes }; }
+    if (sameDay) { const w = workday(`${target}-${exact[0].iso.slice(5)}`); usul = { iso: w.iso, alasan: `Selalu tanggal ${Number(exact[0].iso.slice(8))} ${BULAN_ID[c.m - 1]} di ${c.years.join(' dan ')}`, notes: w.notes }; }
     else if (ref.iso) { const nw = nthWeekday(ref.iso, target); const w = workday(nw.iso); usul = { iso: w.iso, alasan: `${HARI[nw.wd]} ${nw.last ? 'terakhir' : `ke-${nw.n}`} ${BULAN_ID[Number(ref.iso.slice(5, 7)) - 1]}, sama dengan ${c.latestY}`, notes: w.notes }; if (ref.isoAkhir && ref.isoAkhir !== ref.iso) { const dur = Math.round((dateOf(ref.isoAkhir) - dateOf(ref.iso)) / 864e5); const e = dateOf(usul.iso); e.setDate(e.getDate() + dur); usul.isoAkhir = isoFromDate(e); } }
     else if (ref.week) { const r = weekRange(target, ref.m, ref.week); usul = { ...r, alasan: `${ref.kata ? `${ref.kata[0].toUpperCase()}${ref.kata.slice(1)}` : `Minggu ke-${ref.week}`} ${BULAN_ID[ref.m - 1]}, sama dengan ${c.latestY}`, teks: `${ref.kata ? `${ref.kata[0].toUpperCase()}${ref.kata.slice(1)}` : `Minggu ke-${ref.week}`} ${BULAN_ID[ref.m - 1]} ${target}`, notes: [] }; }
     else usul = { bulan: ref.m, alasan: `Bulan yang sama dengan ${c.latestY}`, teks: `${BULAN_ID[ref.m - 1]} ${target}`, notes: [] };
@@ -201,7 +201,7 @@ function insights(A) {
   const sem1 = A.series.filter(s => !s.projected).every(s => s.data.slice(0, 6).reduce((a, b) => a + b, 0) <= 4);
   if (sem1) out.push('Data <strong>semester I sangat sedikit</strong> di semua tahun (agenda 2026 hanya TW III–IV; agenda 2025 kebanyakan Juli–Desember). Kosongnya Januari–Juni kemungkinan karena belum dicatat, bukan karena tidak ada kegiatan. Lengkapi agenda semester I agar proyeksi berikutnya lebih akurat.');
   const one = A.clusters.filter(c => c.years.length === 1).length;
-  if (one) out.push(`${one} kegiatan baru tercatat di satu tahun saja (keyakinan rendah). Konfirmasikan dulu ke PIC/ND Kantor Pusat sebelum dijadwalkan.`);
+  if (one) out.push(`${one} kegiatan baru tercatat di satu tahun saja (keyakinan rendah). Konfirmasikan terlebih dahulu ke PIC/ND Kantor Pusat sebelum dijadwalkan.`);
   const busy = A.series[A.series.length - 1].data.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 2);
   out.push(`Perkiraan bulan terpadat ${A.target}: ${busy.map(([v, i]) => `${BULAN_ID[i]} (±${v} kegiatan)`).join(' dan ')}.`);
   return out;
@@ -280,7 +280,7 @@ function clusterPayload(c, A) {
     rencana: u.teks ? `${u.teks}${u.iso ? ` (usulan ${fmtDate(u.iso)}${u.isoAkhir ? ` – ${fmtDate(u.isoAkhir)}` : ''})` : ''}` : '',
     periode: `Triwulan ${['I', 'II', 'III', 'IV'][Math.floor(((u.iso ? Number(u.iso.slice(5, 7)) : u.bulan) - 1) / 3)]}`,
     pic: c.ref.a?.pic || '',
-    catatan: `${PROJ_MARK} Proyeksi dari pola ${c.years.join(' & ')} — keyakinan ${c.conf}. Dasar: ${u.alasan}.${c.prep ? ` Mulai persiapan ±${c.prep.lead} hari sebelumnya (${fmtDate(c.prep.iso)}).` : ''} Riwayat: ${c.items.map(i => i.iso ? fmtDate(i.iso) : `${BULAN_ID[i.m - 1]} ${i.y}`).join(', ')}. Periksa SKB hari libur & cuti bersama ${A.target} sebelum menetapkan tanggal.`
+    catatan: `${PROJ_MARK} Proyeksi dari pola ${c.years.join(' dan ')} — keyakinan ${c.conf}. Dasar: ${u.alasan}.${c.prep ? ` Mulai persiapan ±${c.prep.lead} hari sebelumnya (${fmtDate(c.prep.iso)}).` : ''} Riwayat: ${c.items.map(i => i.iso ? fmtDate(i.iso) : `${BULAN_ID[i.m - 1]} ${i.y}`).join(', ')}. Periksa SKB hari libur dan cuti bersama ${A.target} sebelum menetapkan tanggal.`
   };
 }
 let lastAnalysis = null;
@@ -288,8 +288,8 @@ function pageProjection() {
   const target = projTarget();
   const A = analyzeAgenda(target);
   lastAnalysis = A;
-  const head = `<div class="page-head"><div><h1>Pola agenda & proyeksi ${target}</h1><p class="lead">Dihitung dari agenda ${A.years.join(' dan ')} (${A.years.map(y => `${A.byYear[y].length} agenda ${y}`).join(', ')}). Proyeksi hanya usulan: tidak ada yang masuk agenda ${target} sampai Anda menekan <em>Masukkan ke agenda</em>.</p></div></div>`;
-  if (A.years.length === 0) return { title: 'Pola & proyeksi', html: head + emptyState('Belum ada agenda untuk dianalisis.') };
+  const head = `<div class="page-head"><div><h1>Pola agenda dan proyeksi ${target}</h1><p class="lead">Dihitung dari agenda ${A.years.join(' dan ')} (${A.years.map(y => `${A.byYear[y].length} agenda ${y}`).join(', ')}). Proyeksi hanya usulan: tidak ada yang masuk agenda ${target} sampai Anda menekan <em>Masukkan ke agenda</em>.</p></div></div>`;
+  if (A.years.length === 0) return { title: 'Pola dan proyeksi', html: head + emptyState('Belum ada agenda untuk dianalisis.') };
   const added = c => clusterAdded(c, A);
   const opened = state.data.jobs.some(j => yearOf(j) === target) || (state.data.pengaturan?.tahunDibuka || []).includes(target);
   const targets = projTargets();
@@ -303,23 +303,23 @@ function pageProjection() {
   const row = c => {
     const u = c.usul;
     const when = u.teks ? `${esc(u.teks)}${u.iso ? `<div class="muted xs">${fmtDate(u.iso)} – ${fmtDate(u.isoAkhir)}</div>` : ''}` : `<div style="white-space:nowrap;font-weight:700">${esc(fmtLong(u.iso))}</div>${u.isoAkhir ? `<div class="muted xs">s.d. ${fmtLong(u.isoAkhir)}</div>` : ''}`;
-    const hist = A.years.map(y => { const it = c.items.filter(i => i.y === y); return `<td class="small">${it.length ? it.map(i => esc(i.iso ? fmtDate(i.iso) : i.week ? `${i.kata ? i.kata[0].toUpperCase() + i.kata.slice(1) : `Mg ke-${i.week}`} ${BLN_S[i.m - 1]}` : `${BULAN_ID[i.m - 1]}`)).join('<br>') : '<span class="muted">—</span>'}</td>`; }).join('');
+    const hist = A.years.map(y => { const it = c.items.filter(i => i.y === y); return `<td class="small">${it.length ? it.map(i => esc(i.iso ? fmtDate(i.iso) : i.week ? `${i.kata ? i.kata[0].toUpperCase() + i.kata.slice(1) : `Minggu ke-${i.week}`} ${BLN_S[i.m - 1]}` : `${BULAN_ID[i.m - 1]}`)).join('<br>') : '<span class="muted">—</span>'}</td>`; }).join('');
     return `<tr><td><div style="font-weight:700">${esc(c.nama)}</div><div class="row" style="gap:6px;margin-top:4px"><span class="badge">${esc(c.kat)}</span></div></td>${hist}<td>${when}<div class="muted xs" style="margin-top:2px">${esc(u.alasan)}${u.notes?.length ? ` · ${esc(u.notes.join(', '))}` : ''}</div>${c.prep ? `<div class="muted xs">Mulai persiapan ${fmtDate(c.prep.iso)} (±${c.prep.lead} hari sebelumnya, pola ${c.years.join('/')})</div>` : ''}</td><td>${confBadge(c.conf)}</td>
       <td class="actions">${added(c) ? `<span class="badge success">${icon('check', 'sm')}Sudah di agenda</span>` : canEdit() ? `<button type="button" class="btn secondary sm" data-act="projAdd" data-i="${A.clusters.indexOf(c)}">${icon('plus', 'sm')}Masukkan</button>` : ''}</td></tr>`;
   };
   return {
-    title: 'Pola & proyeksi',
+    title: 'Pola dan proyeksi',
     html: `${head}
     ${targets.length > 1 ? `<div class="filters" role="group" aria-label="Proyeksi untuk tahun" style="margin-bottom:16px"><span class="muted small" style="align-self:center">Proyeksi untuk:</span>${targets.map(t => `<button type="button" class="filter-chip" data-act="projTarget" data-val="${t}" aria-pressed="${t === target}">${t}</button>`).join('')}</div>` : ''}
     ${!opened ? `<div class="alert info" style="margin-bottom:16px">${icon('info')}<div>Tahun ${target} belum dibuka. ${isAdmin() ? `Buka tahun ${target} agar menu, pekerjaan, dan agenda ${target} tersedia, lalu masukkan usulan di bawah.` : `Minta admin membuka tahun ${target}.`}${isAdmin() ? `<div style="margin-top:10px"><button type="button" class="btn sm" data-act="projOpenYear" data-val="${target}">${icon('plus', 'sm')}Buka tahun ${target}</button></div>` : ''}</div></div>` : ''}
     <div class="grid kpi">${kpi.map(([k, v, m]) => `<div class="card kpi-card"><div class="kpi-name">${k}</div><div class="kpi-value" style="margin-top:6px">${fmtNum(v)}</div><div class="kpi-meta">${esc(m)}</div></div>`).join('')}</div>
-    <section class="card section" aria-labelledby="h-chart"><div class="card-head"><div><h2 id="h-chart">Kegiatan per bulan</h2><p class="muted small">Jumlah agenda bertanggal/berbulan per tahun, dan perkiraan ${target} (arsir). Arahkan kursor atau fokus ke bulan untuk melihat angkanya.</p></div></div>${monthChart(A.series)}</section>
+    <section class="card section" aria-labelledby="h-chart"><div class="card-head"><div><h2 id="h-chart">Kegiatan per bulan</h2><p class="muted small">Jumlah agenda bertanggal/berbulan per tahun, dan perkiraan ${target} (diarsir). Arahkan kursor atau fokus ke bulan untuk melihat angkanya.</p></div></div>${monthChart(A.series)}</section>
     <section class="card section" aria-labelledby="h-ins"><div class="card-head"><div><h2 id="h-ins">Temuan pola</h2><p class="muted small">Disusun otomatis dari data agenda.</p></div></div><ul class="list insight-list">${insights(A).map(t => `<li>${icon('info')}<div class="li-main">${t}</div></li>`).join('')}</ul></section>
-    <section class="card section" aria-labelledby="h-proj"><div class="card-head"><div><h2 id="h-proj">Usulan kalender ${target}</h2><p class="muted small">Tanggal usulan mengikuti hari & minggu yang sama dengan tahun terakhir (mis. Rabu ke-4), digeser ke hari kerja bila jatuh di akhir pekan/libur nasional tetap.</p></div>${canEdit() && pending.length ? `<button type="button" class="btn" data-act="projAddAll">${icon('plus')}Masukkan semua (${pending.length})</button>` : ''}</div>
-      <div class="table-wrap"><table class="data"><thead><tr><th>Kegiatan</th>${A.years.map(y => `<th>${y}</th>`).join('')}<th>Usulan ${target}</th><th>Keyakinan</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${A.clusters.map(row).join('')}</tbody></table></div>
+    <section class="card section" aria-labelledby="h-proj"><div class="card-head"><div><h2 id="h-proj">Usulan kalender ${target}</h2><p class="muted small">Tanggal usulan mengikuti hari dan minggu yang sama dengan tahun terakhir (mis. Rabu ke-4), digeser ke hari kerja bila jatuh di akhir pekan/libur nasional tetap.</p></div>${canEdit() && pending.length ? `<button type="button" class="btn" data-act="projAddAll">${icon('plus')}Masukkan semua (${pending.length})</button>` : ''}</div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Kegiatan</th>${A.years.map(y => `<th>${y}</th>`).join('')}<th>Usulan ${target}</th><th>Keyakinan</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>${A.clusters.map(row).join('')}</tbody></table></div>
     </section>
     <div class="grid two section">
-      <section class="card" aria-labelledby="h-rut"><div class="card-head"><div><h2 id="h-rut">Kegiatan rutin & sepanjang periode</h2><p class="muted small">Tidak dijadwalkan per tanggal; siapkan kapasitasnya.</p></div></div>
+      <section class="card" aria-labelledby="h-rut"><div class="card-head"><div><h2 id="h-rut">Kegiatan rutin dan sepanjang periode</h2><p class="muted small">Tidak dijadwalkan per tanggal; siapkan kapasitasnya.</p></div></div>
         <ul class="list">${A.routine.map(r => `<li>${icon('trend')}<div class="li-main"><div class="li-title">${esc(r.kat)}</div><div class="muted small">±${r.tot} kegiatan/tahun · puncak ${r.peak.join(', ')}${r.other.length ? ` · di ${r.other.join(', ')} hanya tercatat sebagai periode` : ''}</div><div class="mini-bars" aria-label="Rata-rata per bulan: ${r.per.map((v, i) => `${BLN_S[i]} ${v}`).join(', ')}">${r.per.map((v, i) => `<span title="${BULAN_ID[i]}: ±${v}" style="--h:${Math.max(4, v / Math.max(...r.per) * 100)}%"${v ? '' : ' class="zero"'}><i></i><b>${BLN_S[i][0]}</b></span>`).join('')}</div></div></li>`).join('')}
         ${A.ongoing.map(o => `<li>${icon('flow')}<div class="li-main"><div class="li-title">${esc(o.kat)}</div><div class="muted small">Sepanjang ${o.items.map(i => `${BULAN_ID[i.range[0] - 1]}–${BULAN_ID[i.range[1] - 1]} ${i.y}`).join('; ')} → usulan: sepanjang periode yang sama di ${target}.</div></div></li>`).join('')}</ul>
       </section>
@@ -328,9 +328,9 @@ function pageProjection() {
           <li>Setiap agenda dibaca waktunya: tanggal pasti, atau teks rencana seperti "Minggu ke-3 Agustus", "Akhir Juli", "Triwulan III dan IV".</li>
           <li>Agenda dikelompokkan per jenis kegiatan. Kegiatan berjenis sama yang jatuh pada bulan berdekatan (±1 bulan) di tahun berbeda dianggap kegiatan berulang.</li>
           <li><strong>Tinggi</strong>: berulang di bulan yang sama. <strong>Sedang</strong>: berulang, bulan bergeser. <strong>Rendah</strong>: baru tercatat sekali.</li>
-          <li>Tanggal usulan: bila tanggalnya selalu sama tiap tahun, dipakai tanggal itu; selain itu dipakai hari & urutan minggu yang sama dengan tahun terakhir.</li>
+          <li>Tanggal usulan: bila tanggalnya selalu sama tiap tahun, dipakai tanggal itu; selain itu dipakai hari dan urutan minggu yang sama dengan tahun terakhir.</li>
           <li>Jenis kegiatan dengan &gt;8 kegiatan setahun (mis. permintaan narasumber) diproyeksikan sebagai rata-rata jumlah per bulan.</li>
-          <li>Hanya libur nasional bertanggal tetap (1 Jan, 1 Mei, 1 Jun, 17 Agu, 25 Des) yang diperiksa otomatis. Cocokkan dengan SKB libur nasional & cuti bersama ${target} sebelum menetapkan tanggal.</li>
+          <li>Hanya libur nasional bertanggal tetap (1 Jan, 1 Mei, 1 Jun, 17 Agu, 25 Des) yang diperiksa otomatis. Cocokkan dengan SKB libur nasional dan cuti bersama ${target} sebelum menetapkan tanggal.</li>
         </ol>
       </section>
     </div>`

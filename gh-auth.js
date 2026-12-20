@@ -1,4 +1,4 @@
-/* Mode GitHub — masuk dengan nama pengguna & kata sandi (tanpa server).
+/* Mode GitHub — masuk dengan nama pengguna dan kata sandi (tanpa server).
    Cara kerja:
    - Satu "kunci akses" GitHub milik dashboard (token) dienkripsi dengan kunci induk K (AES-256-GCM).
    - K dibungkus (dienkripsi) untuk setiap akun memakai kunci turunan kata sandinya (PBKDF2-SHA256, 600.000 putaran).
@@ -61,7 +61,7 @@ async function akunTerbaru() {
 async function akunMutate(pesan, fn) {
   for (let attempt = 0; ; attempt++) {
     const { sha, doc } = await akunTerbaru();
-    if (!doc) throw new GhError('Login nama pengguna belum diaktifkan.');
+    if (!doc) throw new GhError('Fitur masuk dengan nama pengguna belum diaktifkan.');
     const hasil = await fn(doc);
     try { await ghPut(AKUN_FILE, utf8ToB64(JSON.stringify(doc, null, 1)), sha, `${pesan}\n\nOleh: ${gh.me.username}`, true); return hasil; }
     catch (e) { if ((e.status === 409 || e.status === 422) && attempt < 3) continue; throw e; }
@@ -72,7 +72,7 @@ async function akunMutate(pesan, fn) {
 async function ghLoginPassword(username, pw) {
   username = String(username).trim().toLowerCase();
   const doc = await akunPublik();
-  if (!doc) throw new GhError('Login nama pengguna belum diaktifkan oleh admin.');
+  if (!doc) throw new GhError('Fitur masuk dengan nama pengguna belum diaktifkan oleh admin.');
   const id = await akunId(username);
   const salah = () => new GhError('Nama pengguna atau kata sandi salah.', 401);
   const entri = doc.users.find(x => x.id === id) || null;
@@ -89,7 +89,7 @@ async function ghLoginPassword(username, pw) {
   try { await ghReq('GET', R('')); }
   catch (err) {
     if (err.status === 401 || err.status === 404 || err.status === 403) {
-      const x = new GhError(prof.role === 'admin' ? 'Kunci akses GitHub dashboard sudah kedaluwarsa atau dicabut. Tempel token baru di bawah untuk memperbaruinya.' : 'Kunci akses GitHub dashboard sudah kedaluwarsa. Hubungi admin untuk memperbaruinya.', 401);
+      const x = new GhError(prof.role === 'admin' ? 'Kunci akses GitHub untuk dasbor sudah kedaluwarsa atau dicabut. Tempel token baru di bawah untuk memperbaruinya.' : 'Kunci akses GitHub untuk dasbor sudah kedaluwarsa. Hubungi admin untuk memperbaruinya.', 401);
       x.kunciMati = prof.role === 'admin';
       throw x;
     }
@@ -128,7 +128,7 @@ async function ghGantiKunci(tokenBaru) {
   const lama = gh.token; gh.token = tokenBaru;
   try {
     const r = await ghReq('GET', R(''));
-    if (!r.permissions?.push) throw new GhError('Token baru belum punya izin tulis (Contents: Read and write) ke repo data.');
+    if (!r.permissions?.push) throw new GhError('Token baru belum punya izin tulis (Contents: Read and write) ke repositori data.');
     await ghReq('GET', R('', true));
     const Kkey = await importK(gh.K);
     await akunMutate('perbarui kunci akses', async doc => { doc.vault = await seal(Kkey, te.encode(tokenBaru)); doc.diubah = new Date().toISOString(); });
@@ -139,7 +139,7 @@ async function ghGantiKunci(tokenBaru) {
 // ---------- rute akun (dipanggil lewat api() seperti versi server) ----------
 function ghAkunRoutes() {
   const needAdmin = () => { if (gh.me?.role !== 'admin') throw new GhError('Hanya admin yang boleh melakukan ini.', 403); };
-  const needK = () => { if (!gh.K) throw new GhError('Masuk dengan nama pengguna & kata sandi admin untuk mengelola akun.', 403); };
+  const needK = () => { if (!gh.K) throw new GhError('Masuk dengan nama pengguna dan kata sandi admin untuk mengelola akun.', 403); };
   const roleOk = r => (['admin', 'editor', 'viewer'].includes(r) ? r : 'editor');
   const daftar = async doc => { const Kkey = await importK(gh.K); const out = []; for (const e of doc.users) { try { out.push({ ...(await unsealJson(Kkey, e.prof)), _id: e.id }); } catch { /* entri rusak dilewati */ } } return out; };
   return {
@@ -196,9 +196,9 @@ function ghAkunRoutes() {
     },
     // pertama kali: admin yang masuk dengan token GitHub mengaktifkan login nama pengguna
     'POST /api/akun/setup': async ({ b }) => {
-      if (gh.mode !== 'token' || gh.me?.role !== 'admin') throw new GhError('Hanya pemilik repo yang masuk dengan token yang bisa mengaktifkan ini.', 403);
+      if (gh.mode !== 'token' || gh.me?.role !== 'admin') throw new GhError('Hanya pemilik repositori yang masuk dengan token yang bisa mengaktifkan ini.', 403);
       const { doc } = await akunTerbaru();
-      if (doc) throw new GhError('Login nama pengguna sudah aktif.');
+      if (doc) throw new GhError('Fitur masuk dengan nama pengguna sudah aktif.');
       const username = ghStr(b.username, 32).trim().toLowerCase(); cekUsername(username);
       const nama = ghStr(b.nama, 100).trim() || username;
       cekSandi(b.password, username);

@@ -6,13 +6,13 @@
 // =====================================================================
 function renderLogin(app) {
   if (GH_MODE) return renderLoginGh(app);
-  document.title = 'Masuk · Dashboard Bimpenyuldok';
+  document.title = 'Masuk · Dasbor Bimpenyuldok';
   app.innerHTML = `
   <main class="login-wrap" id="main">
     <div class="login-card">
       <div class="login-brand">
         <div class="logo-mark">${icon('chart', 'lg')}</div>
-        <div><div style="font-weight:700">Dashboard Bimpenyuldok</div><div class="muted xs">Seksi Bimbingan Penyuluhan dan Pengelolaan Dokumen</div></div>
+        <div><div style="font-weight:700">Dasbor Bimpenyuldok</div><div class="muted xs">Seksi Bimbingan Penyuluhan dan Pengelolaan Dokumen</div></div>
       </div>
       <h1>Masuk</h1>
       <p class="muted small" style="margin-top:6px">Gunakan akun yang diberikan admin seksi.</p>
@@ -80,10 +80,10 @@ function renderNav() {
   const iku = jobs.filter(j => j.jenis === 'IKU'), rutin = jobs.filter(j => j.jenis !== 'IKU');
   const jobLink = j => link(`pekerjaan/${encodeURIComponent(j.id)}`, j.singkat || j.nama, j.tipe === 'pengemasan' ? 'package' : j.jenis === 'IKU' ? 'target' : 'briefcase', is(`pekerjaan/${j.id}`), j.jenis === 'IKU' ? `<span class="nav-code">${esc(j.kode)}</span>` : '');
   $('#nav').innerHTML = `
-    <div>${link('', 'Beranda', 'home', cur === '')}${link('agenda', `Agenda ${y}`, 'calendar', is('agenda'))}${link('proyeksi', 'Pola & proyeksi agenda', 'trend', is('proyeksi'))}${link('dokumen', 'Dokumen & format surat', 'folder', is('dokumen'))}</div>
+    <div>${link('', 'Beranda', 'home', cur === '')}${link('agenda', `Agenda ${y}`, 'calendar', is('agenda'))}${link('proyeksi', 'Pola dan proyeksi agenda', 'trend', is('proyeksi'))}${link('dokumen', 'Dokumen dan format surat', 'folder', is('dokumen'))}</div>
     ${iku.length ? `<div class="nav-group"><div class="nav-title">Pekerjaan IKU ${y}</div>${iku.map(jobLink).join('')}</div>` : ''}
     <div class="nav-group"><div class="nav-title">${iku.length ? 'Pekerjaan rutin' : `Pekerjaan ${y}`}</div>${rutin.map(jobLink).join('') || `<p class="muted xs" style="padding:4px 12px">Belum ada pekerjaan di tahun ${y}.</p>`}</div>
-    <div class="nav-group"><div class="nav-title">Data</div>${link('arsip', 'Arsip Excel asli', 'grid', is('arsip'))}${link('teks', 'Dokumen teks', 'file', is('teks'))}${link('riwayat', 'Riwayat & tempat sampah', 'history', is('riwayat'))}${isAdmin() ? link('pengguna', 'Pengguna', 'users', is('pengguna')) : ''}</div>`;
+    <div class="nav-group"><div class="nav-title">Data</div>${link('arsip', 'Arsip Excel asli', 'grid', is('arsip'))}${link('teks', 'Dokumen teks', 'file', is('teks'))}${link('riwayat', 'Riwayat dan tempat sampah', 'history', is('riwayat'))}${isAdmin() ? link('pengguna', 'Pengguna', 'users', is('pengguna')) : ''}</div>`;
   $('#me-init').textContent = initials(state.me.nama);
   $('#me-name').textContent = state.me.nama;
   $('#me-role').textContent = state.roles[state.me.role] || state.me.role;
@@ -141,8 +141,8 @@ function pageHome() {
   const ringkas = !iku.length && agAll.length ? (() => {
     const st = s => agAll.filter(a => (a.status || 'Belum') === s).length;
     const kats = new Set(agAll.map(agendaKategori));
-    return `<section aria-labelledby="h-sum"><div class="section-head"><h2 id="h-sum">Ringkasan kegiatan ${y}</h2><a class="btn secondary sm" href="#/proyeksi">Lihat pola & proyeksi ${icon('right', 'sm')}</a></div>
-      <div class="grid kpi">${[['Kegiatan tercatat', agAll.length, 'agenda, narasumber, & kegiatan dari dokumen'], ['Selesai dilaksanakan', st('Selesai'), `${fmtPct(st('Selesai') / agAll.length)} dari seluruh kegiatan`], ['Ditunda / batal', st('Ditunda') + st('Batal'), 'reschedule atau tidak jadi'], ['Jenis kegiatan', kats.size, 'kategori berbeda']].map(([k, v, m]) => `<div class="card kpi-card"><div class="kpi-name">${k}</div><div class="kpi-value" style="margin-top:6px">${fmtNum(v)}</div><div class="kpi-meta">${m}</div></div>`).join('')}</div>
+    return `<section aria-labelledby="h-sum"><div class="section-head"><h2 id="h-sum">Ringkasan kegiatan ${y}</h2><a class="btn secondary sm" href="#/proyeksi">Lihat pola dan proyeksi ${icon('right', 'sm')}</a></div>
+      <div class="grid kpi">${[['Kegiatan tercatat', agAll.length, 'agenda, narasumber, dan kegiatan dari dokumen'], ['Selesai dilaksanakan', st('Selesai'), `${fmtPct(st('Selesai') / agAll.length)} dari seluruh kegiatan`], ['Ditunda / batal', st('Ditunda') + st('Batal'), 'dijadwalkan ulang atau tidak jadi'], ['Jenis kegiatan', kats.size, 'kategori berbeda']].map(([k, v, m]) => `<div class="card kpi-card"><div class="kpi-name">${k}</div><div class="kpi-value" style="margin-top:6px">${fmtNum(v)}</div><div class="kpi-meta">${m}</div></div>`).join('')}</div>
       <div class="card section"><div class="card-head"><div><h3>Kegiatan per bulan</h3><p class="muted small">Jumlah agenda bertanggal di tahun ${y}.</p></div></div>${monthChart([{ label: String(y), tone: 1, data: monthCounts(agAll) }])}</div>
     </section>`;
   })() : '';
@@ -206,7 +206,7 @@ function pageAgenda() {
   return {
     title: `Agenda ${y}`,
     html: `
-    <div class="page-head"><div><h1>Agenda kegiatan ${y}</h1><p class="lead">${all.length} kegiatan tercatat${y === 2026 ? ' (rencana triwulan III dan IV)' : ''}. Urut berdasarkan tanggal; tautkan agenda ke pekerjaan agar mudah ditelusuri. Pola antar-tahun ada di <a href="#/proyeksi">Pola & proyeksi agenda</a>.</p></div>
+    <div class="page-head"><div><h1>Agenda kegiatan ${y}</h1><p class="lead">${all.length} kegiatan tercatat${y === 2026 ? ' (rencana triwulan III dan IV)' : ''}. Urut berdasarkan tanggal; tautkan agenda ke pekerjaan agar mudah ditelusuri. Pola antartahun ada di <a href="#/proyeksi">Pola dan proyeksi agenda</a>.</p></div>
       ${canEdit() ? `<div class="row"><button type="button" class="btn secondary" data-act="agendaPast">${icon('restore')}Kegiatan yang pernah ada</button><button type="button" class="btn" data-act="agendaNew">${icon('plus')}Tambah agenda</button></div>` : ''}</div>
     ${all.some(isProjected) ? `<div class="alert info" style="margin-bottom:16px">${icon('info')}<div>${all.filter(isProjected).length} agenda bertanda <strong>Usulan</strong> berasal dari proyeksi pola tahun sebelumnya. Saat kegiatannya pasti, tekan <strong>Konfirmasi</strong> lalu isi tanggal yang sebenarnya. Kegiatan berulang yang belum ada usulannya: pakai <strong>Kegiatan yang pernah ada</strong>.</div></div>` : ''}
     <div class="card">
@@ -218,7 +218,7 @@ function pageAgenda() {
         </div>
       </div>
       <p class="muted small" aria-live="polite" style="margin-bottom:8px">${rows.length} kegiatan ditampilkan</p>
-      ${rows.length ? `<div class="table-wrap"><table class="data agenda-table"><thead><tr><th>No</th><th>Kegiatan</th><th>Waktu pelaksanaan</th><th>PIC / petugas</th><th>Pekerjaan</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>
+      ${rows.length ? `<div class="table-wrap"><table class="data agenda-table"><thead><tr><th>No</th><th>Kegiatan</th><th>Waktu pelaksanaan</th><th>PIC / petugas</th><th>Pekerjaan</th><th>Status</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>
         ${rows.map(a => `${anyDate ? monthRow(a) : ''}<tr><td class="num">${esc(a.no ?? '')}</td><td><div style="font-weight:700" class="pre">${esc(a.nama)}</div>${a.tempat ? `<div class="muted xs" style="margin-top:2px">${icon('pin', 'sm')} ${esc(a.tempat.split('\n').join(', '))}</div>` : ''}<div class="row" style="margin-top:4px;gap:6px"><span class="badge">${esc(agendaKategori(a))}</span>${isProjected(a) ? '<span class="badge warning">Usulan</span>' : ''}</div>${a.catatan ? `<details class="muted xs" style="margin-top:4px"><summary>Catatan</summary><div class="pre">${esc(a.catatan)}</div></details>` : ''}</td><td>${a.tanggal ? `<div style="white-space:nowrap">${esc(agendaWhen(a))}</div>` : ''}${a.rencana && !a.tanggal ? `<div class="pre">${esc(a.rencana)}</div>` : ''}${a.periode ? `<div class="muted xs">${esc(a.periode)}</div>` : ''}</td><td class="pre small">${esc(a.pic)}</td><td>${a.jobId && findJob(a.jobId) ? `<a href="#/pekerjaan/${encodeURIComponent(a.jobId)}">${esc(jobName(a.jobId))}</a>` : '<span class="muted">—</span>'}</td>
           <td>${canEdit() ? `<label class="sr-only" for="st-${a.id}">Status ${esc(a.nama)}</label><select class="input" id="st-${a.id}" style="min-height:36px;padding:4px 8px;width:auto" data-change="agendaStatus" data-id="${a.id}">${AGENDA_STATUS.map(s => `<option${s === (a.status || 'Belum') ? ' selected' : ''}>${s}</option>`).join('')}</select>` : agendaStatusBadge(a.status)}</td>
           <td class="actions">${canEdit() ? `${isProjected(a) ? `<button type="button" class="btn secondary sm" data-act="agendaConfirm" data-id="${a.id}">${icon('check', 'sm')}Konfirmasi</button>` : ''}<button type="button" class="btn ghost icon sm" data-act="agendaEdit" data-id="${a.id}" aria-label="Ubah agenda ${esc(a.nama)}">${icon('edit')}</button>` : ''}</td></tr>`).join('')}
@@ -244,7 +244,7 @@ function agendaForm(a, prefill = null) {
       { name: 'periode', label: 'Periode', placeholder: 'mis. Triwulan III' },
       { name: 'tempat', label: 'Tempat' },
       { name: 'pic', label: 'PIC / petugas', type: 'textarea', rows: 2 },
-      { name: 'kategori', label: 'Jenis kegiatan', type: 'select', options: KATEGORI_AGENDA.map(x => x[1]), help: 'Dipakai untuk analisis pola & proyeksi. Kosongkan agar ditebak dari nama kegiatan.' },
+      { name: 'kategori', label: 'Jenis kegiatan', type: 'select', options: KATEGORI_AGENDA.map(x => x[1]), help: 'Dipakai untuk analisis pola dan proyeksi. Kosongkan agar ditebak dari nama kegiatan.' },
       { name: 'jobId', label: 'Terkait pekerjaan', type: 'select', options: jobs },
       { name: 'status', label: 'Status', type: 'select', options: AGENDA_STATUS, required: true },
       { name: 'catatan', label: 'Catatan', type: 'textarea', rows: 3 },
@@ -275,7 +275,7 @@ function fileRow(f) {
     <div class="row" style="flex-wrap:nowrap">${EXT_INLINE.includes(f.ext) ? `<a class="btn ghost icon sm" href="${fileUrl(f.path, false, f.tahun)}" target="_blank" rel="noopener" aria-label="Buka ${esc(f.nama)}" title="Buka">${icon('external')}</a>` : ''}<a class="btn secondary icon sm" href="${fileUrl(f.path, true, f.tahun)}" aria-label="Unduh ${esc(f.nama)}" title="Unduh">${icon('download')}</a></div></div>`;
 }
 function pageDocs() {
-  if (!state.files) return { title: 'Dokumen', html: `<div class="page-head"><div><h1>Dokumen & format surat</h1></div></div>${driveCard(curYear())}${loading()}` };
+  if (!state.files) return { title: 'Dokumen', html: `<div class="page-head"><div><h1>Dokumen dan format surat</h1></div></div>${driveCard(curYear())}${loading()}` };
   const y = curYear();
   const files = state.files.filter(x => yearOf(x) === y);
   const top = [...new Set(files.map(f => f.folder.split('/')[0] || '(folder utama)'))];
@@ -288,15 +288,15 @@ function pageDocs() {
   return {
     title: 'Dokumen',
     html: `
-    <div class="page-head"><div><h1>Dokumen & format surat</h1><p class="lead">${files.length ? `${files.length} file dari folder ${y}${GH_MODE ? '' : ' di laptop server'}, ditambah` : 'Dokumen tahun ini disimpan sebagai'} tautan Google Drive di bawah. Ganti tahun di menu samping untuk melihat dokumen tahun lain.</p></div></div>
+    <div class="page-head"><div><h1>Dokumen dan format surat</h1><p class="lead">${files.length ? `${files.length} berkas dari folder ${y}${GH_MODE ? '' : ' di laptop server'}, ditambah` : 'Dokumen tahun ini disimpan sebagai'} tautan Google Drive di bawah. Ganti tahun di menu samping untuk melihat dokumen tahun lain.</p></div></div>
     ${driveCard(y)}
     ${!files.length ? '' : `<div class="card">
       <div class="table-tools">
         <div class="filters" role="group" aria-label="Saring folder">${['Semua', ...top].map(s => `<button type="button" class="filter-chip" data-act="filter" data-key="docs" data-val="${esc(s)}" aria-pressed="${s === f}">${esc(s)}</button>`).join('')}</div>
-        <label class="search"><span class="sr-only">Cari dokumen</span>${icon('search')}<input class="input" type="search" placeholder="Cari nama file…" value="${esc(state.ui.search.docs || '')}" data-search="docs"></label>
+        <label class="search"><span class="sr-only">Cari dokumen</span>${icon('search')}<input class="input" type="search" placeholder="Cari nama berkas…" value="${esc(state.ui.search.docs || '')}" data-search="docs"></label>
       </div>
-      <p class="muted small" aria-live="polite">${list.length} file ditemukan</p>
-      ${Object.entries(groups).map(([folder, files]) => `<div class="folder-title">${icon('folder')}<span>${esc(folder)}</span><span class="muted xs">(${files.length})</span></div>${files.map(fileRow).join('')}`).join('') || emptyState('Tidak ada file yang cocok.')}
+      <p class="muted small" aria-live="polite">${list.length} berkas ditemukan</p>
+      ${Object.entries(groups).map(([folder, files]) => `<div class="folder-title">${icon('folder')}<span>${esc(folder)}</span><span class="muted xs">(${files.length})</span></div>${files.map(fileRow).join('')}`).join('') || emptyState('Tidak ada berkas yang cocok.')}
     </div>`}`
   };
 }
@@ -305,32 +305,32 @@ function pageDocs() {
 // Arsip Excel asli
 // =====================================================================
 function pageArchive(wiS, siS) {
-  const head = `<div class="page-head"><div><h1>Arsip Excel asli</h1><p class="lead">Salinan utuh setiap sel, rumus, dan gambar dari file Excel saat diimpor. Halaman ini hanya-baca, sebagai jaminan tidak ada catatan yang hilang. Data yang dipakai sehari-hari ada di halaman tiap pekerjaan.</p></div></div>`;
+  const head = `<div class="page-head"><div><h1>Arsip Excel asli</h1><p class="lead">Salinan utuh setiap sel, rumus, dan gambar dari berkas Excel saat diimpor. Halaman ini hanya baca, sebagai jaminan tidak ada catatan yang hilang. Data yang dipakai sehari-hari ada di halaman tiap pekerjaan.</p></div></div>`;
   if (!state.archive) return { title: 'Arsip Excel', html: head + loading() };
   const y = curYear();
   const mine = state.archive.filter(w => yearOf(w) === y);
-  if (!mine.length) return { title: 'Arsip Excel', html: head + emptyState(`Belum ada file Excel yang diimpor untuk tahun ${y}.`) };
+  if (!mine.length) return { title: 'Arsip Excel', html: head + emptyState(`Belum ada berkas Excel yang diimpor untuk tahun ${y}.`) };
   let wi = wiS === undefined ? mine[0].index : Number(wiS);
   if (yearOf(state.archive[wi]) !== y) wi = mine[0].index;
   const si = Number(siS || 0);
   const wb = state.archive[wi];
-  if (!wb) return { title: 'Arsip Excel', html: head + emptyState('File tidak ditemukan.') };
+  if (!wb) return { title: 'Arsip Excel', html: head + emptyState('Berkas tidak ditemukan.') };
   const sheetMeta = wb.sheets[si];
   const sh = state.sheet[`${wi}/${si}`];
   return {
     title: 'Arsip Excel',
     html: `${head}
-    <div class="filters" role="group" aria-label="Pilih file" style="margin-bottom:12px">${mine.map(w => `<a class="filter-chip" style="text-decoration:none;display:inline-flex;align-items:center" href="#/arsip/${w.index}/0" aria-pressed="${w.index === wi}">${icon('table', 'sm')}&nbsp;${esc(w.file.split('/').pop().replace(/\.xlsx$/i, ''))}</a>`).join('')}</div>
+    <div class="filters" role="group" aria-label="Pilih berkas" style="margin-bottom:12px">${mine.map(w => `<a class="filter-chip" style="text-decoration:none;display:inline-flex;align-items:center" href="#/arsip/${w.index}/0" aria-pressed="${w.index === wi}">${icon('table', 'sm')}&nbsp;${esc(w.file.split('/').pop().replace(/\.xlsx$/i, ''))}</a>`).join('')}</div>
     <div class="card">
-      <div class="card-head"><div><h2>${esc(wb.file.split('/').pop())}</h2><p class="muted small">Diimpor ${fmtDateTime(wb.importedAt)} · ${wb.sheets.length} sheet</p></div><a class="btn secondary sm" href="${fileUrl(wb.file, true, wb.tahun)}">${icon('download')}Unduh file Excel asli</a></div>
-      <div class="tabs" role="group" aria-label="Sheet" style="margin-bottom:16px">${wb.sheets.map((s, i) => `<a class="tab" href="#/arsip/${wi}/${i}"${i === si ? ' aria-current="page"' : ''}>${esc(s.name)} <span class="count">${s.jumlahSel}</span></a>`).join('')}</div>
-      ${sh ? excelGrid(sh) : sheetMeta?.jumlahSel === 0 ? emptyState('Sheet ini kosong di Excel.') : loading()}
-      ${sheetMeta?.gambar?.length ? `<h3 style="margin-top:20px">Gambar di sheet ini</h3><div class="gallery" style="margin-top:10px">${sheetMeta.gambar.map(g => `<button type="button" class="thumb" data-act="lightbox" data-src="${attUrl(g.file)}" data-cap="Gambar di sel ${esc(g.from)}–${esc(g.to)}"><img src="${attUrl(g.file)}" alt="Gambar di sel ${esc(g.from)} sampai ${esc(g.to)}" loading="lazy"><div class="cap">Sel ${esc(g.from)} – ${esc(g.to)}</div></button>`).join('')}</div>` : ''}
+      <div class="card-head"><div><h2>${esc(wb.file.split('/').pop())}</h2><p class="muted small">Diimpor ${fmtDateTime(wb.importedAt)} · ${wb.sheets.length} lembar</p></div><a class="btn secondary sm" href="${fileUrl(wb.file, true, wb.tahun)}">${icon('download')}Unduh berkas Excel asli</a></div>
+      <div class="tabs" role="group" aria-label="Lembar" style="margin-bottom:16px">${wb.sheets.map((s, i) => `<a class="tab" href="#/arsip/${wi}/${i}"${i === si ? ' aria-current="page"' : ''}>${esc(s.name)} <span class="count">${s.jumlahSel}</span></a>`).join('')}</div>
+      ${sh ? excelGrid(sh) : sheetMeta?.jumlahSel === 0 ? emptyState('Lembar ini kosong di Excel.') : loading()}
+      ${sheetMeta?.gambar?.length ? `<h3 style="margin-top:20px">Gambar di lembar ini</h3><div class="gallery" style="margin-top:10px">${sheetMeta.gambar.map(g => `<button type="button" class="thumb" data-act="lightbox" data-src="${attUrl(g.file)}" data-cap="Gambar di sel ${esc(g.from)}–${esc(g.to)}"><img src="${attUrl(g.file)}" alt="Gambar di sel ${esc(g.from)} sampai ${esc(g.to)}" loading="lazy"><div class="cap">Sel ${esc(g.from)} – ${esc(g.to)}</div></button>`).join('')}</div>` : ''}
     </div>`
   };
 }
 // =====================================================================
-// Dokumen teks (hasil konversi folder tahunan; hanya-baca)
+// Dokumen teks (hasil konversi folder tahunan; hanya baca)
 // =====================================================================
 const TEKS_TAHUN = [2026, 2025];
 const teksYear = v => { const n = Number(v); return TEKS_TAHUN.includes(n) ? n : TEKS_TAHUN[0]; };
@@ -341,9 +341,9 @@ const teksJenis = x => {
 };
 function pageTeks(tahunS, fileS) {
   const y = teksYear(tahunS);
-  const head = `<div class="page-head"><div><h1>Dokumen teks</h1><p class="lead">Isi dokumen Excel, Word, dan PDF dari folder tahunan, sudah diubah menjadi teks agar bisa dicari dan disalin. Hanya-baca. Berkas asli tetap di OneDrive.</p></div></div>`;
+  const head = `<div class="page-head"><div><h1>Dokumen teks</h1><p class="lead">Isi dokumen Excel, Word, dan PDF dari folder tahunan, sudah diubah menjadi teks agar bisa dicari dan disalin. Hanya baca. Berkas asli tetap di OneDrive.</p></div></div>`;
   const pilih = `<div class="filters" role="group" aria-label="Pilih tahun" style="margin-bottom:12px">${TEKS_TAHUN.map(t => `<a class="filter-chip" style="text-decoration:none;display:inline-flex;align-items:center" href="#/teks/${t}" aria-pressed="${t === y}">${icon('folder', 'sm')}&nbsp;${t}</a>`).join('')}</div>`;
-  if (!GH_MODE) return { title: 'Dokumen teks', html: head + pilih + emptyState('Dokumen teks hanya tersedia di versi GitHub (repo data privat).') };
+  if (!GH_MODE) return { title: 'Dokumen teks', html: head + pilih + emptyState('Dokumen teks hanya tersedia di versi GitHub (repositori data privat).') };
   const idx = state.teksIdx[y];
   if (idx === undefined || idx === null) return { title: 'Dokumen teks', html: head + pilih + loading() };
   if (idx.galat) return { title: 'Dokumen teks', html: head + pilih + emptyState(esc(idx.galat)) };
@@ -362,7 +362,7 @@ function pageTeks(tahunS, fileS) {
       <p class="muted small" aria-live="polite">${list.length} dari ${idx.length} dokumen</p>
       <label class="search"><span class="sr-only">Cari dokumen teks</span>${icon('search')}<input class="input" type="search" placeholder="Cari nama dokumen…" value="${esc(cari)}" data-search="teks"></label>
     </div>
-    <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Dokumen asli</th><th scope="col">Jenis</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+    <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Dokumen asli</th><th scope="col">Jenis</th><th scope="col"><span class="sr-only">Tindakan</span></th></tr></thead>
     <tbody>${baris || `<tr><td colspan="3">${emptyState('Tidak ada dokumen yang cocok.')}</td></tr>`}</tbody></table></div>
     ${list.length > 500 ? '<p class="muted small" style="margin-top:8px">Menampilkan 500 pertama. Persempit pencarian.</p>' : ''}`
   };
@@ -394,7 +394,7 @@ function parseCsv(t, limit) {
 }
 function teksTabel(t) {
   const semua = parseCsv(t, 301);
-  if (!semua.length) return emptyState('Sheet ini kosong.');
+  if (!semua.length) return emptyState('Lembar ini kosong.');
   const rows = semua.slice(0, 300);
   return `<div class="table-wrap"><table class="data"><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="muted small" style="margin-top:8px">${semua.length > 300 ? '300 baris pertama ditampilkan.' : `${rows.length} baris.`}</p>`;
@@ -406,7 +406,7 @@ function excelGrid(sh) {
   const cells = sh.cells;
   let maxR = 0, maxC = 0;
   for (const ref of Object.keys(cells)) { const m = ref.match(/^([A-Z]+)(\d+)$/); maxR = Math.max(maxR, +m[2]); maxC = Math.max(maxC, colNum(m[1])); }
-  if (!maxR) return emptyState('Sheet ini kosong di Excel.');
+  if (!maxR) return emptyState('Lembar ini kosong di Excel.');
   const span = {}, covered = new Set();
   for (const m of sh.merges || []) {
     const [a, b] = m.split(':'); const ma = a.match(/^([A-Z]+)(\d+)$/), mb = b.match(/^([A-Z]+)(\d+)$/);
@@ -432,7 +432,7 @@ function excelGrid(sh) {
 }
 
 // =====================================================================
-// Riwayat & tempat sampah
+// Riwayat dan tempat sampah
 // =====================================================================
 function targetLabel(t) {
   return String(t || '').split('/').map(p => findJob(p)?.singkat || state.data.jobs.flatMap(j => j.tables).find(x => x.id === p)?.judul?.slice(0, 40) || state.data.agenda.find(x => x.id === p)?.nama?.slice(0, 60) || (state.data.pengaturan?.drive || []).find(x => x.id === p)?.judul || p).join(' › ');
@@ -445,13 +445,13 @@ function pageHistory(tab) {
   } else if (tab === 'sampah') {
     body = !state.trash ? loading() : state.trash.length ? `<p class="muted small" style="margin-bottom:8px">Data yang dihapus disimpan di sini dan bisa dipulihkan kapan saja. Tidak ada penghapusan permanen dari aplikasi.</p><ul class="list">${state.trash.map(t => `<li>${icon('trash')}<div class="li-main"><div class="li-title">${esc(t.judul)}</div><div class="xs muted"><span class="badge">${esc(t.jenis)}</span> dihapus ${fmtDateTime(t.dihapus)} oleh ${esc(t.oleh)}${t.induk?.jobId ? ` · dari ${esc(findJob(t.induk.jobId)?.singkat || t.induk.jobId)}` : ''}</div></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="restore" data-id="${t.id}">${icon('restore', 'sm')}Pulihkan</button>` : ''}</li>`).join('')}</ul>` : emptyState('Tempat sampah kosong.');
   } else if (GH_MODE) {
-    body = `<div class="stack"><p>Semua data disimpan di repo GitHub privat <a href="${ghRepoUrl()}" target="_blank" rel="noopener" class="mono">${esc(ghCfg().owner)}/${esc(ghCfg().repo)}</a>. Setiap perubahan tersimpan sebagai satu <em>commit</em>, jadi setiap versi lama tetap ada dan bisa dilihat atau dikembalikan kapan saja — termasuk setelah pergantian pegawai.</p><p>Untuk melihat versi lama: buka <a href="${ghRepoUrl(`/commits/${encodeURIComponent(ghCfg().branch || 'main')}/db.json`)}" target="_blank" rel="noopener">riwayat db.json di GitHub</a>. Data yang dihapus lewat aplikasi juga bisa dipulihkan dari tab <strong>Tempat sampah</strong>.</p><p>Anda juga bisa mengunduh seluruh data saat ini sebagai satu file JSON untuk disimpan di tempat lain.</p><div><button type="button" class="btn" data-act="exportJson">${icon('download')}Unduh semua data (JSON)</button></div></div>`;
+    body = `<div class="stack"><p>Semua data disimpan di repositori GitHub privat <a href="${ghRepoUrl()}" target="_blank" rel="noopener" class="mono">${esc(ghCfg().owner)}/${esc(ghCfg().repo)}</a>. Setiap perubahan tersimpan sebagai satu <em>commit</em>, jadi setiap versi lama tetap ada dan bisa dilihat atau dikembalikan kapan saja — termasuk setelah pergantian pegawai.</p><p>Untuk melihat versi lama: buka <a href="${ghRepoUrl(`/commits/${encodeURIComponent(ghCfg().branch || 'main')}/db.json`)}" target="_blank" rel="noopener">riwayat db.json di GitHub</a>. Data yang dihapus lewat aplikasi juga bisa dipulihkan dari tab <strong>Tempat sampah</strong>.</p><p>Anda juga bisa mengunduh seluruh data saat ini sebagai satu berkas JSON untuk disimpan di tempat lain.</p><div><button type="button" class="btn" data-act="exportJson">${icon('download')}Unduh semua data (JSON)</button></div></div>`;
   } else {
-    body = `<div class="stack"><p>Setiap kali ada perubahan, server otomatis menyimpan salinan versi sebelumnya di folder <code>data/backups</code> pada laptop server (300 salinan terbaru + 1 salinan per hari disimpan selamanya). Riwayat setiap perubahan tercatat di <code>data/audit.log</code>.</p><p>Anda juga bisa mengunduh seluruh data saat ini sebagai satu file JSON untuk disimpan di tempat lain.</p><a class="btn" href="/api/export">${icon('download')}Unduh semua data (JSON)</a></div>`;
+    body = `<div class="stack"><p>Setiap kali ada perubahan, server otomatis menyimpan salinan versi sebelumnya di folder <code>data/backups</code> pada laptop server (300 salinan terbaru + 1 salinan per hari disimpan selamanya). Riwayat setiap perubahan tercatat di <code>data/audit.log</code>.</p><p>Anda juga bisa mengunduh seluruh data saat ini sebagai satu berkas JSON untuk disimpan di tempat lain.</p><a class="btn" href="/api/export">${icon('download')}Unduh semua data (JSON)</a></div>`;
   }
   return {
     title: 'Riwayat',
-    html: `<div class="page-head"><div><h1>Riwayat & tempat sampah</h1><p class="lead">Siapa mengubah apa dan kapan, serta data yang dihapus.</p></div></div>
+    html: `<div class="page-head"><div><h1>Riwayat dan tempat sampah</h1><p class="lead">Siapa mengubah apa dan kapan, serta data yang dihapus.</p></div></div>
     <nav class="tabs" aria-label="Bagian riwayat">${tabs.map(([k, l, ic]) => `<a class="tab" href="#/riwayat/${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(ic, 'sm')}${l}${k === 'sampah' && state.data.jumlahSampah ? ` <span class="count">${state.data.jumlahSampah}</span>` : ''}</a>`).join('')}</nav>
     <div class="card">${body}</div>`
   };
@@ -468,7 +468,7 @@ function pageUsers() {
   return {
     title: 'Pengguna',
     html: `<div class="page-head"><div><h1>Pengguna</h1><p class="lead">Kelola siapa saja yang bisa masuk. <strong>Editor</strong> bisa menambah dan mengubah data, <strong>Hanya lihat</strong> tidak bisa mengubah apa pun, <strong>Admin</strong> juga bisa mengelola pengguna.</p></div><button type="button" class="btn" data-act="userNew">${icon('plus')}Tambah pengguna</button></div>
-    <div class="card">${!users ? loading() : `<div class="table-wrap"><table class="data"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Status</th>${GH_MODE ? '' : '<th>Terakhir masuk</th>'}<th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${users.map(u => `<tr><td><strong>${esc(u.nama)}</strong></td><td class="mono">${esc(u.username)}</td><td>${esc(state.roles[u.role] || u.role)}</td><td>${u.aktif ? '<span class="badge success">Aktif</span>' : '<span class="badge">Nonaktif</span>'}</td>${GH_MODE ? '' : `<td>${u.terakhirMasuk ? fmtDateTime(u.terakhirMasuk) : '<span class="muted">Belum pernah</span>'}</td>`}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="userEdit" data-id="${esc(u.username)}" aria-label="Ubah ${esc(u.nama)}">${icon('edit')}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`
+    <div class="card">${!users ? loading() : `<div class="table-wrap"><table class="data"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Status</th>${GH_MODE ? '' : '<th>Terakhir masuk</th>'}<th><span class="sr-only">Tindakan</span></th></tr></thead><tbody>${users.map(u => `<tr><td><strong>${esc(u.nama)}</strong></td><td class="mono">${esc(u.username)}</td><td>${esc(state.roles[u.role] || u.role)}</td><td>${u.aktif ? '<span class="badge success">Aktif</span>' : '<span class="badge">Nonaktif</span>'}</td>${GH_MODE ? '' : `<td>${u.terakhirMasuk ? fmtDateTime(u.terakhirMasuk) : '<span class="muted">Belum pernah</span>'}</td>`}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="userEdit" data-id="${esc(u.username)}" aria-label="Ubah ${esc(u.nama)}">${icon('edit')}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`
   };
 }
 function userForm(u) {

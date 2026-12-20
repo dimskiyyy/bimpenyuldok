@@ -83,10 +83,10 @@ const CHANGES = {
     const j = jobOf(el); const files = [...el.files]; el.value = '';
     if (!files.length) return;
     const t = toast.bind(null);
-    t(`Mengunggah ${files.length} file…`);
+    t(`Mengunggah ${files.length} berkas…`);
     let ok = 0;
     for (const f of files) { try { await api('POST', `/api/jobs/${j.id}/attachments`, f, { filename: f.name }); ok++; } catch (e) { toast(`${f.name}: ${e.message}`, 'error'); } }
-    if (ok) await act(() => Promise.resolve(), `${ok} file berhasil diunggah.`).catch(() => {});
+    if (ok) await act(() => Promise.resolve(), `${ok} berkas berhasil diunggah.`).catch(() => {});
   }
 };
 

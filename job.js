@@ -14,7 +14,7 @@ function pageJob(id, tab) {
     ['peta', 'Peta proses', 'flow'],
     ...(isSuratJob(j) ? [['surat', 'Buat surat', 'file']] : []),
     ['data', 'Data', 'table'],
-    ['alur', 'Alur & tugas', 'flow', openTodos || null],
+    ['alur', 'Alur dan tugas', 'flow', openTodos || null],
     ['dokumen', 'Dokumen', 'clip']
   ];
   if (!tabs.some(t => t[0] === tab) && !(tab === 'tambah' && canEdit())) tab = 'ringkasan';
@@ -67,7 +67,7 @@ function jobSummary(j) {
 function targetCard(j) {
   const ts = j.targets;
   return `<section class="card" aria-labelledby="h-tc">
-    <div class="card-head"><div><h2 id="h-tc">Target & capaian ${yearOf(j)}</h2><p class="muted small">Dari sheet "Pelaksana Bimpenyuldok". Perbarui capaian tiap triwulan.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="targetsEdit" data-job="${j.id}">${icon('edit', 'sm')}Perbarui</button>` : ''}</div>
+    <div class="card-head"><div><h2 id="h-tc">Target dan capaian ${yearOf(j)}</h2><p class="muted small">Dari lembar "Pelaksana Bimpenyuldok". Perbarui capaian tiap triwulan.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="targetsEdit" data-job="${j.id}">${icon('edit', 'sm')}Perbarui</button>` : ''}</div>
     ${ts.length ? `<div class="legend" style="margin-bottom:12px"><span><i style="background:#6B6575"></i>Target</span><span><i style="background:var(--color-success)"></i>Capaian ≥ target</span><span><i style="background:#D97706"></i>Capaian &lt; target</span></div>
     <div class="tc-list">${ts.map(t => {
       const max = Math.max(1, ...ts.map(x => Number(x.target) || 0), ...ts.map(x => Number(x.capaian) || 0));
@@ -89,12 +89,12 @@ function widgetPengemasan(j) {
     <div class="card-head"><div><h2 id="h-pk">Realisasi pengemasan (dihitung otomatis)</h2><p class="muted small">Dari ${c.kemasan} kemasan di tab Data. Rumus: 50% × (dokumen dikemas ÷ target angka mutlak) + 50% × bobot indeks mutu.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="paramsEdit" data-job="${j.id}">${icon('settings', 'sm')}Parameter</button>` : ''}</div>
     <div class="grid kpi">
       ${statBox('Realisasi IKU', fmtPct(c.realisasi), `Komponen A ${fmtPct(c.A)} + Komponen B ${fmtPct(c.B)}`, true)}
-      ${statBox('Dokumen dikemas', fmtNum(c.total), `Keberatan ${fmtNum(c.keb)} · Non-keberatan ${fmtNum(c.non)}`)}
+      ${statBox('Dokumen dikemas', fmtNum(c.total), `Keberatan ${fmtNum(c.keb)} · Nonkeberatan ${fmtNum(c.non)}`)}
       ${statBox('Target dokumen', fmtNum(c.targetDok, 1), `${fmtPct(p.persenTargetIKU)} × target angka mutlak ${fmtNum(c.target)}`)}
       ${statBox('Bobot indeks mutu', fmtPct(c.bobot, 0), `${fmtNum(c.kembali)} dokumen dikembalikan UPDDP`)}
     </div>
     <div style="margin-top:16px"><div class="row between small"><span><strong>Progres terhadap target dokumen</strong></span><span>${fmtNum(c.total)} / ${fmtNum(c.targetDok, 1)} (${fmtPct(c.targetDok ? c.total / c.targetDok : null, 1)})</span></div><div style="margin-top:6px">${progressBar(c.total, { max: c.targetDok || 1, tone: c.total >= c.targetDok ? 'success' : '', label: 'Progres dokumen dikemas terhadap target' })}</div></div>
-    ${isNum(c.sisaNon) ? `<div class="grid halves" style="margin-top:16px">${statBox('Sisa harus dikemas · Non-keberatan', fmtNum(Math.max(0, c.sisaNon), 1), `Alokasi ${fmtNum(p.alokasiNonKeberatan)} − sudah ${fmtNum(c.non)}`)}${statBox('Sisa harus dikemas · Keberatan', fmtNum(Math.max(0, c.sisaKeb), 1), `(${fmtNum(c.targetDok, 1)} − ${fmtNum(p.alokasiNonKeberatan)}) − sudah ${fmtNum(c.keb)}`)}</div>` : ''}
+    ${isNum(c.sisaNon) ? `<div class="grid halves" style="margin-top:16px">${statBox('Sisa harus dikemas · Nonkeberatan', fmtNum(Math.max(0, c.sisaNon), 1), `Alokasi ${fmtNum(p.alokasiNonKeberatan)} − sudah ${fmtNum(c.non)}`)}${statBox('Sisa harus dikemas · Keberatan', fmtNum(Math.max(0, c.sisaKeb), 1), `(${fmtNum(c.targetDok, 1)} − ${fmtNum(p.alokasiNonKeberatan)}) − sudah ${fmtNum(c.keb)}`)}</div>` : ''}
   </section>`;
 }
 
@@ -221,7 +221,7 @@ function dataTable(j, t) {
         <button type="button" class="btn ghost sm" data-act="csv" data-job="${j.id}" data-id="${t.id}">${icon('download', 'sm')}Unduh CSV</button>
       </div></details>
     </div>
-    ${t.baris.length ? `<div class="table-wrap"><table class="data"><thead><tr>${t.kolom.map(c => `<th scope="col"${align(c)}${c.labelAsli ? ` title="${esc(c.labelAsli)}"` : ''}>${esc(c.label)}</th>`).join('')}<th><span class="sr-only">Aksi</span></th></tr></thead>
+    ${t.baris.length ? `<div class="table-wrap"><table class="data"><thead><tr>${t.kolom.map(c => `<th scope="col"${align(c)}${c.labelAsli ? ` title="${esc(c.labelAsli)}"` : ''}>${esc(c.label)}</th>`).join('')}<th><span class="sr-only">Tindakan</span></th></tr></thead>
       <tbody>${rows.map(r => `<tr class="clickable" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}">${t.kolom.map(c => { const tx = cellText(c, r); return `<td${align(c)}>${c.type === 'textarea' || String(tx).length > 80 ? `<div class="clip">${esc(tx)}</div>` : esc(tx)}</td>`; }).join('')}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}" aria-label="${canEdit() ? 'Ubah' : 'Lihat'} baris">${icon(canEdit() ? 'edit' : 'eye', 'sm')}</button></td></tr>`).join('')}</tbody>
       ${showFoot && !q ? `<tfoot><tr>${t.kolom.map((c, i) => `<td${align(c)}>${numCols.includes(c) ? fmtNum(sum(t.baris.map(r => r[c.key]))) : i === 0 ? 'Jumlah' : ''}</td>`).join('')}<td></td></tr></tfoot>` : ''}
     </table></div>
@@ -271,8 +271,8 @@ function jobInput(j) {
   if (!canEdit()) return emptyState('Akun Anda hanya boleh melihat data.');
   const pilih = inputPilih(j), t = tableById(j, pilih);
   return `<section class="card" aria-labelledby="h-input" style="max-width:760px">
-    <div class="card-head"><div><h2 id="h-input">Tambah data</h2><p class="muted small">Pilih jenis data, isi formulirnya, lalu simpan. Formulir kosong lagi untuk isian berikutnya.</p></div></div>
-    <div class="field"><label for="input-pilih">Yang mau diisi</label><select class="input" id="input-pilih" data-change="inputPilih" data-job="${j.id}">${inputOptions(j).map(o => `<option value="${esc(o.value)}"${o.value === pilih ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>
+    <div class="card-head"><div><h2 id="h-input">Tambah data</h2><p class="muted small">Pilih jenis data, isi formulirnya, lalu simpan. Setelah itu, formulir dikosongkan untuk isian berikutnya.</p></div></div>
+    <div class="field"><label for="input-pilih">Yang akan diisi</label><select class="input" id="input-pilih" data-change="inputPilih" data-job="${j.id}">${inputOptions(j).map(o => `<option value="${esc(o.value)}"${o.value === pilih ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>
     <form class="form-grid" data-form="inputData" data-job="${j.id}" novalidate style="margin-top:16px">${inputFields(j, pilih).map(f => fieldHtml(f, '')).join('')}
       <div class="row between">${t ? `<span class="muted small">${t.baris.length} baris tersimpan · <a href="#/pekerjaan/${encodeURIComponent(j.id)}/data">lihat tabel</a></span><span class="row"><button type="button" class="btn secondary" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload')}Banyak baris sekaligus</button>` : '<span></span><span class="row">'}<button type="submit" class="btn">${icon('check')}Simpan</button></span></div>
     </form>
@@ -379,7 +379,7 @@ function pasteForm(j, t) {
   const urutan = t.kolom.filter(c => c.type !== 'computed').map(c => c.label).join(' · ');
   const dlg = openDialog({
     title: `Tempel dari Excel · ${t.judul}`, wide: true,
-    body: `<div class="alert info">${icon('info')}<div>Salin sel di Excel, lalu tempel di kotak ini. Kalau judul kolom ikut disalin, kolom dicocokkan berdasarkan nama; kalau tidak, urutannya harus: <strong>${esc(urutan)}</strong>.</div></div>
+    body: `<div class="alert info">${icon('info')}<div>Salin sel di Excel, lalu tempel di kotak ini. Jika judul kolom ikut disalin, kolom dicocokkan berdasarkan nama; jika tidak, urutannya harus: <strong>${esc(urutan)}</strong>.</div></div>
       <div class="field" style="margin-top:12px"><label for="paste-box">Data dari Excel</label><textarea class="input" id="paste-box" rows="6" spellcheck="false" style="white-space:pre;font-family:ui-monospace,monospace;font-size:13px"></textarea></div>
       <label class="check"><input type="checkbox" id="paste-head"> <span>Baris pertama adalah judul kolom</span></label>
       <div data-preview aria-live="polite" style="margin-top:12px"></div>`,
@@ -449,7 +449,7 @@ function tableForm(j, t) {
     try { await act(() => (t ? api('PATCH', `/api/jobs/${j.id}/tables/${t.id}`, { judul, deskripsi: form.deskripsi.value, kolom }) : api('POST', `/api/jobs/${j.id}/tables`, { judul, deskripsi: form.deskripsi.value, kolom })), 'Tabel disimpan.'); dlg.close(); }
     catch (e) { err.innerHTML = `${icon('alert')}<div>${esc(e.message)}</div>`; err.hidden = false; }
   };
-  if (t) $('[data-deltable]', dlg).onclick = async () => { if (await confirmDialog({ title: 'Hapus tabel', message: `Tabel "${t.judul}" beserta ${t.baris.length} barisnya dipindahkan ke Tempat Sampah dan masih bisa dipulihkan.`, confirmLabel: 'Ya, hapus', danger: true })) { await act(() => api('DELETE', `/api/jobs/${j.id}/tables/${t.id}`), 'Tabel dipindahkan ke tempat sampah.'); dlg.close(); } };
+  if (t) $('[data-deltable]', dlg).onclick = async () => { if (await confirmDialog({ title: 'Hapus tabel', message: `Tabel "${t.judul}" beserta ${t.baris.length} barisnya dipindahkan ke tempat sampah dan masih bisa dipulihkan.`, confirmLabel: 'Ya, hapus', danger: true })) { await act(() => api('DELETE', `/api/jobs/${j.id}/tables/${t.id}`), 'Tabel dipindahkan ke tempat sampah.'); dlg.close(); } };
 }
 function exportCsv(j, t, awalan = '') {
   const sep = ';';
@@ -520,7 +520,7 @@ function linkForm(j, l) {
 // ---------------- Manual IKU ----------------
 function jobManual(j) {
   return `<section class="card">
-    <div class="card-head"><div><h2>Manual Indikator Kinerja</h2><p class="muted small">Definisi, formula, dan ketentuan IKU sesuai sheet Excel.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="manualNew" data-job="${j.id}">${icon('plus', 'sm')}Tambah butir</button>` : ''}</div>
+    <div class="card-head"><div><h2>Manual Indikator Kinerja</h2><p class="muted small">Definisi, formula, dan ketentuan IKU sesuai lembar Excel.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="manualNew" data-job="${j.id}">${icon('plus', 'sm')}Tambah butir</button>` : ''}</div>
     ${j.manual.length ? `<dl class="manual">${j.manual.map(m => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd>${canEdit() ? `<button type="button" class="btn ghost icon sm" data-act="manualEdit" data-job="${j.id}" data-id="${m.id}" aria-label="Ubah ${esc(m.label)}">${icon('edit', 'sm')}</button>` : '<span></span>'}</div>`).join('')}</dl>` : emptyState('Belum ada isi manual.')}
   </section>`;
 }
@@ -563,8 +563,8 @@ function jobFiles(j) {
   const related = state.files && terms.length ? state.files.filter(f => yearOf(f) === yearOf(j) && terms.some(t => f.path.toLowerCase().includes(t) || `${f.tahun}/${f.path}`.toLowerCase().includes(t))) : [];
   return `<div class="stack">
     <section class="card" aria-labelledby="h-att">
-      <div class="card-head"><div><h2 id="h-att">Lampiran pekerjaan</h2><p class="muted small">Gambar dari Excel dan file yang diunggah. Maks. ukuran per file mengikuti pengaturan server.</p></div>
-        ${canEdit() ? `<div><input type="file" id="up-${j.id}" multiple hidden data-change="upload" data-job="${j.id}"><button type="button" class="btn" data-act="pickFile" data-for="up-${j.id}">${icon('upload')}Unggah file</button></div>` : ''}</div>
+      <div class="card-head"><div><h2 id="h-att">Lampiran pekerjaan</h2><p class="muted small">Gambar dari Excel dan berkas yang diunggah. Ukuran maksimal per berkas mengikuti pengaturan server.</p></div>
+        ${canEdit() ? `<div><input type="file" id="up-${j.id}" multiple hidden data-change="upload" data-job="${j.id}"><button type="button" class="btn" data-act="pickFile" data-for="up-${j.id}">${icon('upload')}Unggah berkas</button></div>` : ''}</div>
       ${imgs.length ? `<div class="gallery">${imgs.map(a => `<button type="button" class="thumb" data-act="attOpen" data-job="${j.id}" data-id="${a.id}"><img src="${attUrl(a.file)}" alt="${esc(a.nama)}" loading="lazy"><div class="cap">${esc(a.nama)}${a.sumber ? `<div class="muted xs">${esc(a.sumber)}</div>` : ''}</div></button>`).join('')}</div>` : ''}
       ${others.length ? `<div style="margin-top:${imgs.length ? 16 : 0}px">${others.map(a => `<div class="file-row"><div class="file-ico ${esc((a.nama.split('.').pop() || '').toLowerCase())}" aria-hidden="true">${esc((a.nama.split('.').pop() || 'file').slice(0, 4))}</div><div class="file-main"><div class="name">${esc(a.nama)}</div><div class="muted xs">${fmtSize(a.ukuran || 0)} · ${esc(a.oleh || '')} · ${fmtDate(a.dibuat)}</div></div><div class="row" style="flex-wrap:nowrap"><a class="btn secondary icon sm" href="${attUrl(a.file, true)}" aria-label="Unduh ${esc(a.nama)}">${icon('download', 'sm')}</a>${canEdit() ? `<button type="button" class="btn ghost icon sm" data-act="attEdit" data-job="${j.id}" data-id="${a.id}" aria-label="Ubah lampiran ${esc(a.nama)}">${icon('edit', 'sm')}</button>` : ''}</div></div>`).join('')}</div>` : ''}
       ${!j.attachments.length ? emptyState('Belum ada lampiran.') : ''}
@@ -616,14 +616,14 @@ function targetsForm(j) {
   const row = (t, i) => `<tr data-i="${i}"><td><label class="sr-only" for="tp-${i}">Periode</label><input class="input" id="tp-${i}" data-k="periode" value="${esc(t.periode)}"></td><td><label class="sr-only" for="tt-${i}">Target (%)</label><input class="input" id="tt-${i}" data-k="target" type="number" step="any" inputmode="decimal" value="${isNum(t.target) ? +(t.target * 100).toFixed(4) : ''}"></td><td><label class="sr-only" for="tc-${i}">Capaian (%)</label><input class="input" id="tc-${i}" data-k="capaian" type="number" step="any" inputmode="decimal" value="${isNum(t.capaian) ? +(t.capaian * 100).toFixed(4) : ''}"></td><td><button type="button" class="btn ghost icon sm" data-rm aria-label="Hapus periode">${icon('trash', 'sm')}</button></td></tr>`;
   const dlg = openDialog({
     title: 'Perbarui target & capaian', wide: true,
-    body: `<p class="muted small" style="margin-bottom:12px">Isi dalam persen, contoh 75 untuk 75%. Kosongkan capaian bila belum ada.</p><div class="table-wrap" style="max-height:none"><table class="data"><thead><tr><th>Periode</th><th>Target (%)</th><th>Capaian (%)</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody data-rows>${rows.map(row).join('')}</tbody></table></div><button type="button" class="btn secondary sm" data-add style="margin-top:10px">${icon('plus', 'sm')}Tambah periode</button>`,
+    body: `<p class="muted small" style="margin-bottom:12px">Isi dalam persen, contoh 75 untuk 75%. Kosongkan capaian bila belum ada.</p><div class="table-wrap" style="max-height:none"><table class="data"><thead><tr><th>Periode</th><th>Target (%)</th><th>Capaian (%)</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody data-rows>${rows.map(row).join('')}</tbody></table></div><button type="button" class="btn secondary sm" data-add style="margin-top:10px">${icon('plus', 'sm')}Tambah periode</button>`,
     foot: `<button type="button" class="btn secondary" data-close>Batal</button><button type="button" class="btn" data-save>${icon('check')}Simpan</button>`
   });
   const tb = $('[data-rows]', dlg);
   const sync = () => $$('tr', tb).forEach(tr => { const t = rows[+tr.dataset.i]; const g = k => $(`[data-k=${k}]`, tr).value; t.periode = g('periode'); const tv = g('target'), cv = g('capaian'); t.target = tv === '' ? null : Number(tv) / 100; const nc = cv === '' ? null : Number(cv) / 100; if (nc !== t.capaian) t.capaianTeks = ''; t.capaian = nc; });
   tb.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; sync(); rows.splice(+b.closest('tr').dataset.i, 1); tb.innerHTML = rows.map(row).join(''); });
   $('[data-add]', dlg).onclick = () => { sync(); rows.push({ periode: '', target: null, capaian: null }); tb.innerHTML = rows.map(row).join(''); $$('[data-k=periode]', tb).pop()?.focus(); };
-  $('[data-save]', dlg).onclick = async () => { sync(); try { await act(() => api('PATCH', `/api/jobs/${j.id}`, { targets: rows.filter(r => r.periode.trim()) }), 'Target & capaian disimpan.'); dlg.close(); } catch { /* toast */ } };
+  $('[data-save]', dlg).onclick = async () => { sync(); try { await act(() => api('PATCH', `/api/jobs/${j.id}`, { targets: rows.filter(r => r.periode.trim()) }), 'Target dan capaian disimpan.'); dlg.close(); } catch { /* toast */ } };
 }
 function paramsForm(j) {
   formDialog({
@@ -632,7 +632,7 @@ function paramsForm(j) {
     fields: [
       { name: 'targetAngkaMutlak', label: 'Target angka mutlak dokumen', type: 'number', required: true },
       { name: 'persenTargetIKU', label: 'Target capaian IKU', type: 'percent', required: true, help: 'Contoh 60 untuk 60%.' },
-      { name: 'alokasiNonKeberatan', label: 'Alokasi dokumen Non-Keberatan', type: 'number' },
+      { name: 'alokasiNonKeberatan', label: 'Alokasi dokumen Nonkeberatan', type: 'number' },
       { name: 'dokumenDikembalikan', label: 'Jumlah dokumen dikembalikan UPDDP', type: 'number', help: '0 dokumen = bobot 120% · 1–50 = 100% · lebih dari 50 = 78%' }
     ],
     values: j.params,

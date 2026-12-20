@@ -32,7 +32,7 @@ function jobMap(j) {
   const pic = [].concat(j.pic || []).filter(Boolean);
   const masukan = [
     ...j.links.map(l => `<li class="pm-leaf"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span class="pm-title">${esc(l.label || l.url)}</span><span class="pm-meta">Tautan</span></a></li>`),
-    ...(j.sumberTeks?.length || j.attachments.length ? [petaLeaf('Dokumen & lampiran', 'Buka arsip pekerjaan', `${base}/dokumen`)] : [])
+    ...(j.sumberTeks?.length || j.attachments.length ? [petaLeaf('Dokumen dan lampiran', 'Buka arsip pekerjaan', `${base}/dokumen`)] : [])
   ];
   return `<section class="card">
     <div class="card-head"><div><h2>Peta proses</h2><p class="muted small">Klik kotak untuk membuka rinciannya.</p></div>
@@ -41,10 +41,10 @@ function jobMap(j) {
       <div class="pm-root"><span class="code">${esc(j.kode || '—')}</span><strong>${esc(j.singkat || j.nama)}</strong>${j.workflow.length ? `<span class="pm-meta">${selesai}/${j.workflow.length} langkah selesai</span>${progressBar(selesai, { max: j.workflow.length, tone: 'success', label: `${selesai} dari ${j.workflow.length} langkah selesai` })}` : ''}${berikut ? `<span class="pm-meta">Berikutnya: ${esc(berikut.judul)}</span>` : ''}</div>
       <ul class="pm-tree">
         ${petaBranch(j, 'proses', true, 'flow', 'Proses bisnis', `${j.workflow.length} langkah`, petaProses(j))}
-        ${petaBranch(j, 'masukan', false, 'link', 'Sumber & masukan', `${masukan.length}`, petaList(masukan))}
+        ${petaBranch(j, 'masukan', false, 'link', 'Sumber dan masukan', `${masukan.length}`, petaList(masukan))}
         ${petaBranch(j, 'data', false, 'table', 'Data yang dicatat', `${tabel.length} tabel`, petaList(tabel.map(t => `<li class="pm-leaf"><a href="${base}/data" data-act="petaTable" data-job="${j.id}" data-id="${t.id}"><span class="pm-title">${esc(t.judul)}</span><span class="pm-meta">${t.baris.length} baris</span></a></li>`)))}
         ${petaBranch(j, 'jadwal', false, 'calendar', 'Jadwal', `${agenda?.baris.length || 0} kegiatan`, petaList((agenda?.baris || []).map(r => petaLeaf(r.k0, r.k2))))}
-        ${petaBranch(j, 'target', false, 'chart', 'Target & capaian', `${terisi.length} periode`, petaList(terisi.map(t => petaLeaf(t.periode, `capaian ${fmtPct(t.capaian)} · target ${fmtPct(t.target)}`, `${base}/ringkasan`))))}
+        ${petaBranch(j, 'target', false, 'chart', 'Target dan capaian', `${terisi.length} periode`, petaList(terisi.map(t => petaLeaf(t.periode, `capaian ${fmtPct(t.capaian)} · target ${fmtPct(t.target)}`, `${base}/ringkasan`))))}
         ${petaBranch(j, 'pelaksana', false, 'user', 'Pelaksana', pic.join(', ') || 'belum ditentukan', petaList(pic.map(p => petaLeaf(p, 'PIC pekerjaan'))))}
       </ul>
     </div>

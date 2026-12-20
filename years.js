@@ -50,7 +50,7 @@ function pastAgendaDialog() {
   const row = a => `<li><div class="li-main"><div class="li-title">${esc(a.nama.split('\n')[0])}</div><div class="muted xs">${yearOf(a)} · ${esc(agendaWhen(a))}${a.tempat ? ` · ${esc(a.tempat.split('\n')[0])}` : ''}</div></div><button type="button" class="btn secondary sm" data-pick="${a.id}">Pakai</button></li>`;
   const dlg = openDialog({
     title: `Tambah kegiatan ${y} yang pernah dilakukan`,
-    body: `<p class="muted small">Pilih kegiatan dari tahun lain. Isian (nama, jenis, tempat, PIC, pekerjaan) disalin; Anda tinggal mengisi tanggal ${y}.</p>
+    body: `<p class="muted small">Pilih kegiatan dari tahun lain. Isian (nama, jenis, tempat, PIC, pekerjaan) disalin; Anda hanya perlu mengisi tanggal ${y}.</p>
       <label class="search" style="margin:12px 0"><span class="sr-only">Cari kegiatan lama</span>${icon('search')}<input class="input" type="search" placeholder="Cari kegiatan, tempat…" data-past-q></label>
       <ul class="list past-list" style="max-height:52vh;overflow:auto">${list.map(row).join('')}</ul>`,
     foot: '<button type="button" class="btn secondary" data-close>Tutup</button>',
@@ -91,7 +91,7 @@ function driveForm(x) {
 }
 function driveCard(y) {
   const links = (state.data.pengaturan?.drive || []).filter(d => Number(d.tahun) === y);
-  return `<section class="card" aria-labelledby="h-drive" style="margin-bottom:16px"><div class="card-head"><div><h2 id="h-drive">Folder Google Drive ${y}</h2><p class="muted small">Format surat & dokumen yang disimpan di Drive kantor.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="driveNew">${icon('plus', 'sm')}Tambah tautan</button>` : ''}</div>
+  return `<section class="card" aria-labelledby="h-drive" style="margin-bottom:16px"><div class="card-head"><div><h2 id="h-drive">Folder Google Drive ${y}</h2><p class="muted small">Format surat dan dokumen yang disimpan di Drive kantor.</p></div>${canEdit() ? `<button type="button" class="btn secondary sm" data-act="driveNew">${icon('plus', 'sm')}Tambah tautan</button>` : ''}</div>
     ${links.length ? `<ul class="list">${links.map(d => `<li>${icon('folder')}<div class="li-main"><a class="li-title" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.judul)} ${icon('external', 'sm')}</a>${d.keterangan ? `<div class="muted xs">${esc(d.keterangan)}</div>` : ''}</div>${canEdit() ? `<button type="button" class="btn ghost icon sm" data-act="driveEdit" data-id="${d.id}" aria-label="Ubah tautan ${esc(d.judul)}">${icon('edit')}</button>` : ''}</li>`).join('')}</ul>` : `<p class="muted small">Belum ada tautan Drive untuk ${y}.</p>`}
   </section>`;
 }

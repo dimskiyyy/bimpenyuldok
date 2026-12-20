@@ -37,7 +37,7 @@ async function ghReq(method, path, { body, accept, raw } = {}) {
     const m = data?.message || '';
     if (res.status === 401) throw new GhError('Token GitHub tidak valid atau sudah kedaluwarsa. Silakan masuk lagi dengan token baru.', 401);
     if (/rate limit/i.test(m)) throw new GhError('Batas permintaan ke GitHub tercapai. Coba lagi beberapa menit lagi.', 429);
-    if (res.status === 403 && /not accessible|permission|must have/i.test(m)) throw new GhError('Token Anda tidak punya izin untuk tindakan ini (periksa izin token atau peran Anda di repo data).', 403);
+    if (res.status === 403 && /not accessible|permission|must have/i.test(m)) throw new GhError('Token Anda tidak punya izin untuk tindakan ini (periksa izin token atau peran Anda di repositori data).', 403);
     throw new GhError(m ? `GitHub: ${m}` : `Permintaan ke GitHub gagal (${res.status}).`, res.status);
   }
   return data;
@@ -67,7 +67,7 @@ async function ghLogin(token) {
   const u = await ghReq('GET', '/user');
   let r;
   try { r = await ghReq('GET', R('')); }
-  catch (e) { if (e.status === 404 || e.status === 403) throw new GhError(`Akun GitHub "${u.login}" belum punya akses ke repo data (${ghCfg().owner}/${ghCfg().repo}), atau token belum diberi izin untuk repo itu. Minta admin mengundang akun ini, lalu terima undangannya di GitHub.`, 403); throw e; }
+  catch (e) { if (e.status === 404 || e.status === 403) throw new GhError(`Akun GitHub "${u.login}" belum punya akses ke repositori data (${ghCfg().owner}/${ghCfg().repo}), atau token belum diberi izin untuk repositori itu. Minta admin mengundang akun ini, lalu terima undangannya di GitHub.`, 403); throw e; }
   gh.repo = r; gh.mode = 'token';
   const p = r.permissions || {};
   gh.me = { username: u.login, nama: u.name || u.login, role: p.admin ? 'admin' : p.push || p.maintain ? 'editor' : 'viewer', avatar: u.avatar_url };
@@ -334,8 +334,8 @@ function ghRoutes() {
     'POST /api/jobs/:id/attachments': async ({ id, b, opts }) => {
       needEdit(); ghFindJob(gh.db || await ghLoadDb(), id);
       const nama = String(opts?.filename || b?.name || 'lampiran').split(/[\\/]/).pop().replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(0, 150) || 'lampiran';
-      if (!(b instanceof Blob) || !b.size) throw new GhError('File kosong.');
-      if (b.size > GH_MAX_UPLOAD_MB * 1048576) throw new GhError(`Ukuran file maksimal ${GH_MAX_UPLOAD_MB} MB. Simpan file besar di Google Drive lalu tambahkan tautannya.`);
+      if (!(b instanceof Blob) || !b.size) throw new GhError('Berkas kosong.');
+      if (b.size > GH_MAX_UPLOAD_MB * 1048576) throw new GhError(`Ukuran berkas maksimal ${GH_MAX_UPLOAD_MB} MB. Simpan berkas besar di Google Drive lalu tambahkan tautannya.`);
       const ext = (nama.match(/\.[^.]{1,10}$/)?.[0] || '').toLowerCase();
       const file = `${ghUid('up')}${ext}`;
       await ghPut(`attachments/${file}`, bytesToB64(new Uint8Array(await b.arrayBuffer())), null, `unggah file: ${nama}\n\nOleh: ${user()}`);
@@ -476,7 +476,7 @@ function ghRoutes() {
       return [...list, ...gh.auditLama.slice().reverse()].sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)));
     },
 
-    // dokumen asli yang disimpan di repo data (folder dokumen/<tahun>/...)
+    // dokumen asli yang disimpan di repositori data (folder dokumen/<tahun>/...)
     'GET /api/files': async () => {
       const t = await ghReq('GET', R(`/git/trees/${encodeURIComponent(ghCfg().branch)}?recursive=1`));
       return (t.tree || []).filter(x => x.type === 'blob' && /^dokumen\/20\d\d\//.test(x.path)).map(x => {
@@ -491,10 +491,10 @@ function ghRoutes() {
     },
     'GET /api/archive/:wi/:si': async ({ wi, si }) => {
       gh.archive ||= JSON.parse((await ghGetText('excel-archive.json')).text);
-      const s = gh.archive[Number(wi)]?.sheets[Number(si)]; if (!s) throw new GhError('Sheet tidak ditemukan.', 404); return s;
+      const s = gh.archive[Number(wi)]?.sheets[Number(si)]; if (!s) throw new GhError('Lembar tidak ditemukan.', 404); return s;
     },
 
-    // teks hasil konversi (folder teks/<tahun>/ di repo data) — hanya-baca
+    // teks hasil konversi (folder teks/<tahun>/ di repositori data) — hanya-baca
     'GET /api/teks/:tahun': async ({ tahun }) => {
       const t = teksTahunValid(tahun);
       let text;
