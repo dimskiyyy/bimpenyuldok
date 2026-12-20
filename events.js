@@ -46,6 +46,7 @@ const ACTIONS = {
   rowNew(el) { const j = jobOf(el); rowForm(j, tableById(j, el.dataset.id), null); },
   rowPaste(el) { const j = jobOf(el); pasteForm(j, tableById(j, el.dataset.id)); },
   rowOpen(el) { const j = jobOf(el); const t = tableById(j, el.dataset.id); rowForm(j, t, t.baris.find(r => r.id === el.dataset.row)); },
+  csvFormat(el) { const j = jobOf(el); const t = tableById(j, el.dataset.id); exportCsv(j, { ...t, kolom: t.kolom.filter(c => c.type !== 'computed'), baris: [] }, 'format-'); },
   csv(el) { const j = jobOf(el); exportCsv(j, tableById(j, el.dataset.id)); },
 
   todoEdit(el) { const j = jobOf(el); todoForm(j, itemOf(j.todos, el)); },

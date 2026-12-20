@@ -213,7 +213,7 @@ function dataTable(j, t) {
     <div class="table-tools">
       ${t.baris.length > 6 ? `<label class="search"><span class="sr-only">Cari di tabel ${esc(t.judul)}</span>${icon('search')}<input class="input" type="search" placeholder="Cari di tabel…" value="${esc(state.ui.search[t.id] || '')}" data-search="${t.id}"></label>` : '<span class="grow"></span>'}
       <button type="button" class="btn secondary sm" data-act="csv" data-job="${j.id}" data-id="${t.id}">${icon('download', 'sm')}CSV</button>
-      ${canEdit() ? `<button type="button" class="btn sm" data-act="rowNew" data-job="${j.id}" data-id="${t.id}">${icon('plus', 'sm')}Tambah baris</button><button type="button" class="btn secondary sm" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload', 'sm')}Tempel dari Excel</button>` : ''}
+      ${canEdit() ? `<button type="button" class="btn sm" data-act="rowNew" data-job="${j.id}" data-id="${t.id}">${icon('plus', 'sm')}Tambah baris</button><button type="button" class="btn secondary sm" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload', 'sm')}Tempel dari Excel</button>${/-C-bulanan$|hitung/.test(t.id) ? '' : `<button type="button" class="btn ghost sm" data-act="csvFormat" data-job="${j.id}" data-id="${t.id}" title="Unduh file kosong berisi judul kolom">${icon('download', 'sm')}Unduh format</button>`}` : ''}
     </div>
     ${t.baris.length ? `<div class="table-wrap"><table class="data"><thead><tr>${t.kolom.map(c => `<th scope="col"${align(c)}${c.labelAsli ? ` title="${esc(c.labelAsli)}"` : ''}>${esc(c.label)}</th>`).join('')}<th><span class="sr-only">Aksi</span></th></tr></thead>
       <tbody>${rows.map(r => `<tr class="clickable" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}">${t.kolom.map(c => { const tx = cellText(c, r); return `<td${align(c)}>${c.type === 'textarea' || String(tx).length > 80 ? `<div class="clip">${esc(tx)}</div>` : esc(tx)}</td>`; }).join('')}<td class="actions"><button type="button" class="btn ghost icon sm" data-act="rowOpen" data-job="${j.id}" data-id="${t.id}" data-row="${r.id}" aria-label="${canEdit() ? 'Ubah' : 'Lihat'} baris">${icon(canEdit() ? 'edit' : 'eye', 'sm')}</button></td></tr>`).join('')}</tbody>
@@ -397,12 +397,12 @@ function tableForm(j, t) {
   };
   if (t) $('[data-deltable]', dlg).onclick = async () => { if (await confirmDialog({ title: 'Hapus tabel', message: `Tabel "${t.judul}" beserta ${t.baris.length} barisnya dipindahkan ke Tempat Sampah dan masih bisa dipulihkan.`, confirmLabel: 'Ya, hapus', danger: true })) { await act(() => api('DELETE', `/api/jobs/${j.id}/tables/${t.id}`), 'Tabel dipindahkan ke tempat sampah.'); dlg.close(); } };
 }
-function exportCsv(j, t) {
+function exportCsv(j, t, awalan = '') {
   const sep = ';';
   const cell = v => { const s = v === null || v === undefined ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v); return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const lines = [t.kolom.map(c => cell(c.label)).join(sep), ...t.baris.map(r => t.kolom.map(c => cell(cellValue(c, r))).join(sep))];
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${(j.kode || j.id)}-${t.judul}`.replace(/[^\w\- ]+/g, '').slice(0, 80) + '.csv' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${awalan}${(j.kode || j.id)}-${t.judul}`.replace(/[^\w\- ]+/g, '').slice(0, 80) + '.csv' });
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
