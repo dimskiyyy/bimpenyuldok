@@ -83,7 +83,7 @@ function renderNav() {
     <div>${link('', 'Beranda', 'home', cur === '')}${link('agenda', `Agenda ${y}`, 'calendar', is('agenda'))}${link('proyeksi', 'Pola & proyeksi agenda', 'trend', is('proyeksi'))}${link('dokumen', 'Dokumen & format surat', 'folder', is('dokumen'))}</div>
     ${iku.length ? `<div class="nav-group"><div class="nav-title">Pekerjaan IKU ${y}</div>${iku.map(jobLink).join('')}</div>` : ''}
     <div class="nav-group"><div class="nav-title">${iku.length ? 'Pekerjaan rutin' : `Pekerjaan ${y}`}</div>${rutin.map(jobLink).join('') || `<p class="muted xs" style="padding:4px 12px">Belum ada pekerjaan di tahun ${y}.</p>`}</div>
-    <div class="nav-group"><div class="nav-title">Data</div>${link('arsip', 'Arsip Excel asli', 'grid', is('arsip'))}${link('riwayat', 'Riwayat & tempat sampah', 'history', is('riwayat'))}${isAdmin() ? link('pengguna', 'Pengguna', 'users', is('pengguna')) : ''}</div>`;
+    <div class="nav-group"><div class="nav-title">Data</div>${link('arsip', 'Arsip Excel asli', 'grid', is('arsip'))}${link('teks', 'Dokumen teks', 'file', is('teks'))}${link('riwayat', 'Riwayat & tempat sampah', 'history', is('riwayat'))}${isAdmin() ? link('pengguna', 'Pengguna', 'users', is('pengguna')) : ''}</div>`;
   $('#me-init').textContent = initials(state.me.nama);
   $('#me-name').textContent = state.me.nama;
   $('#me-role').textContent = state.roles[state.me.role] || state.me.role;
@@ -335,6 +335,77 @@ function pageArchive(wiS, siS) {
     </div>`
   };
 }
+// =====================================================================
+// Dokumen teks (hasil konversi folder tahunan; hanya-baca)
+// =====================================================================
+const TEKS_TAHUN = [2026, 2025];
+const teksYear = v => { const n = Number(v); return TEKS_TAHUN.includes(n) ? n : TEKS_TAHUN[0]; };
+const teksJenis = x => {
+  const e = (x.sumber.match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
+  const nama = { pdf: 'PDF', docx: 'Word', doc: 'Word', xlsx: 'Excel' }[e] || e.toUpperCase();
+  return x.sheet ? `${nama} · ${x.sheet}` : nama;
+};
+function pageTeks(tahunS, fileS) {
+  const y = teksYear(tahunS);
+  const head = `<div class="page-head"><div><h1>Dokumen teks</h1><p class="lead">Isi dokumen Excel, Word, dan PDF dari folder tahunan, sudah diubah menjadi teks agar bisa dicari dan disalin. Hanya-baca. Berkas asli tetap di OneDrive.</p></div></div>`;
+  const pilih = `<div class="filters" role="group" aria-label="Pilih tahun" style="margin-bottom:12px">${TEKS_TAHUN.map(t => `<a class="filter-chip" style="text-decoration:none;display:inline-flex;align-items:center" href="#/teks/${t}" aria-pressed="${t === y}">${icon('folder', 'sm')}&nbsp;${t}</a>`).join('')}</div>`;
+  if (!GH_MODE) return { title: 'Dokumen teks', html: head + pilih + emptyState('Dokumen teks hanya tersedia di versi GitHub (repo data privat).') };
+  const idx = state.teksIdx[y];
+  if (idx === undefined || idx === null) return { title: 'Dokumen teks', html: head + pilih + loading() };
+  if (idx.galat) return { title: 'Dokumen teks', html: head + pilih + emptyState(esc(idx.galat)) };
+  if (fileS) return { title: 'Dokumen teks', html: head + pilih + teksViewer(y, idx, fileS) };
+  const cari = state.ui.search.teks || '';
+  const q = cari.trim().toLowerCase();
+  const list = idx.filter(x => !q || x.sumber.toLowerCase().includes(q));
+  const baris = list.slice(0, 500).map(x => {
+    const folder = x.sumber.split('/').slice(0, -1).join(' / ') || '(tingkat atas)';
+    return `<tr><td><div>${esc(x.sumber.split('/').pop())}</div><div class="muted xs">${esc(folder)}</div></td><td>${esc(teksJenis(x))}</td><td><a class="btn ghost sm" href="#/teks/${y}/${encodeURIComponent(x.keluaran)}">${icon('eye', 'sm')}Buka</a></td></tr>`;
+  }).join('');
+  return {
+    title: 'Dokumen teks',
+    html: head + pilih + `
+    <div class="table-tools">
+      <p class="muted small" aria-live="polite">${list.length} dari ${idx.length} dokumen</p>
+      <label class="search"><span class="sr-only">Cari dokumen teks</span>${icon('search')}<input class="input" type="search" placeholder="Cari nama dokumen…" value="${esc(cari)}" data-search="teks"></label>
+    </div>
+    <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Dokumen asli</th><th scope="col">Jenis</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+    <tbody>${baris || `<tr><td colspan="3">${emptyState('Tidak ada dokumen yang cocok.')}</td></tr>`}</tbody></table></div>
+    ${list.length > 500 ? '<p class="muted small" style="margin-top:8px">Menampilkan 500 pertama. Persempit pencarian.</p>' : ''}`
+  };
+}
+function teksViewer(y, idx, file) {
+  const meta = idx.find(x => x.keluaran === file);
+  const judul = meta ? meta.sumber.split('/').pop() : file;
+  const f = state.teksFile[`${y}/${file}`];
+  let isi;
+  if (f === undefined || f === null) isi = loading();
+  else if (f.galat) isi = emptyState(esc(f.galat), '', 'alert');
+  else if (file.endsWith('.csv')) isi = teksTabel(f.teks);
+  else isi = `<pre class="pre" style="max-height:70vh;overflow:auto;font-size:13px">${esc(f.teks)}</pre>`;
+  return `<div class="card"><div class="card-head"><div><h2>${esc(judul)}</h2><p class="muted small">${meta ? esc(meta.sumber) : ''}</p></div><a class="btn secondary sm" href="#/teks/${y}">${icon('left', 'sm')}Kembali ke daftar</a></div>${isi}</div>`;
+}
+// CSV sederhana (menangani tanda kutip); hanya baris pertama yang ditampilkan agar ringan
+function parseCsv(t, limit) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length && rows.length < limit; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (rows.length < limit && (f || row.length)) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim()));
+}
+function teksTabel(t) {
+  const semua = parseCsv(t, 301);
+  if (!semua.length) return emptyState('Sheet ini kosong.');
+  const rows = semua.slice(0, 300);
+  return `<div class="table-wrap"><table class="data"><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="muted small" style="margin-top:8px">${semua.length > 300 ? '300 baris pertama ditampilkan.' : `${rows.length} baris.`}</p>`;
+}
+
 function colNum(c) { let n = 0; for (const ch of c) n = n * 26 + ch.charCodeAt(0) - 64; return n; }
 function colName(n) { let s = ''; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
 function excelGrid(sh) {

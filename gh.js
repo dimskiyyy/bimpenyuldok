@@ -486,9 +486,28 @@ function ghRoutes() {
     'GET /api/archive/:wi/:si': async ({ wi, si }) => {
       gh.archive ||= JSON.parse((await ghGetText('excel-archive.json')).text);
       const s = gh.archive[Number(wi)]?.sheets[Number(si)]; if (!s) throw new GhError('Sheet tidak ditemukan.', 404); return s;
+    },
+
+    // teks hasil konversi (folder teks/<tahun>/ di repo data) — hanya-baca
+    'GET /api/teks/:tahun': async ({ tahun }) => {
+      const t = teksTahunValid(tahun);
+      let text;
+      try { ({ text } = await ghGetText(`teks/${t}/_indeks.json`)); }
+      catch (e) { if (e.status === 404) throw new GhError(`Belum ada teks untuk tahun ${t}.`, 404); throw e; }
+      return JSON.parse(text).filter(x => x.keluaran).map(x => ({
+        sumber: x.sumber, keluaran: x.keluaran, sheet: x.sheet || null, halaman: x.halaman || null,
+        jenis: (x.keluaran.match(/\.([^.]+)$/)?.[1] || '').toLowerCase(),
+      }));
+    },
+    'GET /api/teks/:tahun/:file': async ({ tahun, file }) => {
+      const t = teksTahunValid(tahun);
+      if (!file || file.includes('/') || file.includes('\\') || file === '_indeks.json') throw new GhError('Berkas tidak valid.', 400);
+      const { text } = await ghGetText(`teks/${t}/${file}`);
+      return { nama: file, teks: text };
     }
   };
 }
+const teksTahunValid = v => { const t = Number(v); if (!Number.isInteger(t) || t < 2000 || t > 2100) throw new GhError('Tahun tidak valid.', 400); return t; };
 let GH_TABLE = null;
 async function ghApi(method, url, body, opts = {}) {
   GH_TABLE ||= Object.entries(ghRoutes()).map(([k, fn]) => {

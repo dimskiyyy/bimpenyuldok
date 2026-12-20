@@ -78,7 +78,7 @@ const attUrl = (f, unduh) => (GH_MODE ? `ghfile:attachments/${esc(f)}${unduh ? '
 // =====================================================================
 // State & API
 // =====================================================================
-const state = { year: Number((() => { try { return localStorage.getItem('tahun'); } catch { return null; } })()) || null, me: null, roles: {}, data: null, files: null, archive: null, sheet: {}, trash: null, audit: null, users: null, ui: { search: {}, filter: {}, expanded: new Set() }, lastRoute: '' };
+const state = { year: Number((() => { try { return localStorage.getItem('tahun'); } catch { return null; } })()) || null, me: null, roles: {}, data: null, files: null, archive: null, sheet: {}, trash: null, audit: null, users: null, ui: { search: {}, filter: {}, expanded: new Set() }, teksIdx: {}, teksFile: {}, lastRoute: '' };
 const canEdit = () => ['admin', 'editor'].includes(state.me?.role);
 const isAdmin = () => state.me?.role === 'admin';
 
@@ -342,6 +342,7 @@ function pageFor(r) {
   if (p === 'agenda') return pageAgenda();
   if (p === 'proyeksi') return pageProjection();
   if (p === 'dokumen') return pageDocs();
+  if (p === 'teks') return pageTeks(a, b);
   if (p === 'arsip') return pageArchive(a, b);
   if (p === 'riwayat') return pageHistory(a || 'aktivitas');
   if (p === 'pengguna') return pageUsers();
@@ -354,6 +355,14 @@ function afterRender(r) {
   if (!r[0]) galInit();
   const need = (key, url, fn) => { if (state[key] === null) { state[key] = undefined; api('GET', url).then(d => { state[key] = fn ? fn(d) : d; render({ keepScroll: true }); }).catch(e => { state[key] = null; toast(e.message, 'error'); }); } };
   if (r[0] === 'dokumen' || (r[0] === 'pekerjaan' && r[2] === 'lampiran')) need('files', '/api/files');
+  if (r[0] === 'teks') {
+    const y = teksYear(r[1]);
+    if (state.teksIdx[y] === undefined) { state.teksIdx[y] = null; api('GET', `/api/teks/${y}`).then(d => { state.teksIdx[y] = d; render({ keepScroll: true }); }).catch(e => { state.teksIdx[y] = { galat: e.message }; render({ keepScroll: true }); }); }
+    if (r[2]) {
+      const k = `${y}/${r[2]}`;
+      if (state.teksFile[k] === undefined) { state.teksFile[k] = null; api('GET', `/api/teks/${y}/${encodeURIComponent(r[2])}`).then(d => { state.teksFile[k] = d; render({ keepScroll: true }); }).catch(e => { state.teksFile[k] = { galat: e.message }; render({ keepScroll: true }); }); }
+    }
+  }
   if (r[0] === 'arsip') {
     need('archive', '/api/archive');
     if (state.archive) {
