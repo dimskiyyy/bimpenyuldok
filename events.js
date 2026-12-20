@@ -71,6 +71,7 @@ const ACTIONS = {
 };
 
 const CHANGES = {
+  inputPilih(el) { (state.ui.input ||= {})[el.dataset.job] = el.value; render({ keepScroll: true }); $('#input-pilih')?.focus(); },
   agendaKat(el) { state.ui.filter.agendaKat = el.value; render({ keepScroll: true }); },
   agendaStatus(el) { act(() => api('PATCH', `/api/agenda/${el.dataset.id}`, { status: el.value }), 'Status agenda diperbarui.').catch(() => {}); },
   flowStatus(el) { const j = jobOf(el); act(() => api('PATCH', `/api/jobs/${j.id}/workflow/${el.dataset.id}`, { status: el.value }), 'Status langkah diperbarui.').catch(() => {}); },
@@ -121,7 +122,10 @@ document.addEventListener('input', e => {
 
 document.addEventListener('submit', async e => {
   const form = e.target;
-  if (form.dataset.form === 'todoAdd') {
+  if (form.dataset.form === 'inputData') {
+    e.preventDefault();
+    inputSubmit(form);
+  } else if (form.dataset.form === 'todoAdd') {
     e.preventDefault();
     const teks = form.teks.value.trim();
     if (!teks) { form.teks.focus(); return; }

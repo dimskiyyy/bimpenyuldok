@@ -9,6 +9,7 @@ function pageJob(id, tab) {
   const openTodos = j.todos.filter(t => !t.selesai).length;
   const tabs = [
     ['ringkasan', 'Ringkasan', 'chart'],
+    ...(canEdit() ? [['tambah', 'Tambah data', 'plus']] : []),
     ...(isSuratJob(j) ? [['surat', 'Buat surat', 'file']] : []),
     ['alur', 'Alur kerja', 'flow', j.workflow.length],
     ['data', 'Data', 'table', j.tables.length],
@@ -19,7 +20,7 @@ function pageJob(id, tab) {
   ];
   if (!tabs.some(t => t[0] === tab)) tab = 'ringkasan';
   const base = `#/pekerjaan/${encodeURIComponent(j.id)}`;
-  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles, surat: jobSurat, dokumen: jobTeks }[tab](j);
+  const body = { ringkasan: jobSummary, alur: jobFlow, data: jobData, tugas: jobTasks, manual: jobManual, lampiran: jobFiles, surat: jobSurat, dokumen: jobTeks, tambah: jobInput }[tab](j);
   return {
     title: j.singkat || j.nama,
     html: `
@@ -35,7 +36,7 @@ function pageJob(id, tab) {
         ${canEdit() ? `<button type="button" class="btn secondary" data-act="jobEdit" data-job="${j.id}">${icon('edit')}Ubah info</button>` : ''}
       </div>
     </div>
-    <nav class="tabs" aria-label="Bagian pekerjaan">${tabs.map(([k, l, ic, n]) => `<a class="tab" href="${base}/${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(ic, 'sm')}${l}${n ? ` <span class="count">${n}</span>` : ''}</a>`).join('')}</nav>
+    <nav class="tabs" aria-label="Bagian pekerjaan">${tabs.map(([k, l, ic, n]) => `<a class="tab${k === 'tambah' ? ' tab-add' : ''}" href="${base}/${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(ic, 'sm')}${l}${n ? ` <span class="count">${n}</span>` : ''}</a>`).join('')}</nav>
     ${body}`
   };
 }
@@ -239,6 +240,49 @@ function rowForm(j, t, r) {
     deleteLabel: 'Hapus baris'
   });
 }
+// ---------------- Tambah data (form per pekerjaan) ----------------
+function inputOptions(j) {
+  return [
+    ...j.tables.filter(t => !/-C-bulanan$|hitung/.test(t.id)).map(t => ({ value: t.id, label: t.judul })),
+    ...(j.targets.length ? [{ value: '_capaian', label: 'Capaian triwulan' }] : []),
+    { value: '_catatan', label: 'Catatan' }
+  ];
+}
+function inputFields(j, pilih) {
+  if (pilih === '_capaian') return [
+    { name: 'periode', label: 'Periode', type: 'select', required: true, options: [{ value: '', label: 'Pilih periode…' }, ...j.targets.map(t => ({ value: t.id, label: `${t.periode} · target ${fmtPct(t.target)} · capaian ${fmtPct(t.capaian)}` }))] },
+    { name: 'capaian', label: 'Capaian', type: 'percent', required: true, help: 'Dalam persen, contoh 92,5 untuk 92,5%. Menggantikan angka periode itu.' }
+  ];
+  if (pilih === '_catatan') return [{ name: 'judul', label: 'Judul' }, { name: 'teks', label: 'Isi catatan', type: 'textarea', rows: 6, required: true }];
+  return tableById(j, pilih).kolom.filter(c => c.type !== 'computed').map(c => ({ name: c.key, label: c.label, type: ['select', 'textarea', 'percent', 'number', 'date'].includes(c.type) ? c.type : 'text', options: c.options }));
+}
+const inputPilih = j => { const o = inputOptions(j), p = state.ui.input?.[j.id]; return o.some(x => x.value === p) ? p : o[0].value; };
+function jobInput(j) {
+  if (!canEdit()) return emptyState('Akun Anda hanya boleh melihat data.');
+  const pilih = inputPilih(j), t = tableById(j, pilih);
+  return `<section class="card" aria-labelledby="h-input" style="max-width:760px">
+    <div class="card-head"><div><h2 id="h-input">Tambah data</h2><p class="muted small">Pilih jenis data, isi formulirnya, lalu simpan. Formulir kosong lagi untuk isian berikutnya.</p></div></div>
+    <div class="field"><label for="input-pilih">Yang mau diisi</label><select class="input" id="input-pilih" data-change="inputPilih" data-job="${j.id}">${inputOptions(j).map(o => `<option value="${esc(o.value)}"${o.value === pilih ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>
+    <form class="form-grid" data-form="inputData" data-job="${j.id}" novalidate style="margin-top:16px">${inputFields(j, pilih).map(f => fieldHtml(f, '')).join('')}
+      <div class="row between">${t ? `<span class="muted small">${t.baris.length} baris tersimpan · <a href="#/pekerjaan/${encodeURIComponent(j.id)}/data">lihat tabel</a></span><span class="row"><button type="button" class="btn secondary" data-act="rowPaste" data-job="${j.id}" data-id="${t.id}">${icon('upload')}Banyak baris sekaligus</button>` : '<span></span><span class="row">'}<button type="submit" class="btn">${icon('check')}Simpan</button></span></div>
+    </form>
+  </section>`;
+}
+async function inputSubmit(form) {
+  const j = findJob(form.dataset.job), pilih = inputPilih(j), fields = inputFields(j, pilih), v = {};
+  for (const f of fields) v[f.name] = readField(form, f);
+  const kosong = v => v === '' || v === null || v === undefined;
+  const wajib = fields.find(f => f.required && kosong(v[f.name]));
+  if (wajib) { toast(`${wajib.label} wajib diisi.`, 'error'); form.elements[wajib.name].focus(); return; }
+  if (Object.values(v).every(kosong)) { toast('Formulir masih kosong.', 'error'); return; }
+  const btn = $('[type=submit]', form); btn.disabled = true;
+  try {
+    if (pilih === '_capaian') await act(() => api('PATCH', `/api/jobs/${j.id}`, { targets: j.targets.map(t => (t.id === v.periode ? { ...t, capaian: v.capaian, capaianTeks: '' } : t)) }), 'Capaian disimpan.');
+    else if (pilih === '_catatan') await act(() => api('POST', `/api/jobs/${j.id}/notes`, v), 'Catatan disimpan.');
+    else await act(() => api('POST', `/api/jobs/${j.id}/tables/${pilih}/rows`, v), 'Data ditambahkan.');
+  } catch { btn.disabled = false; /* toast sudah tampil, isian tetap ada */ }
+}
+
 // ---------------- Tempel dari Excel ----------------
 // Salinan dari Excel berupa teks dipisah tab; sel berisi baris baru diapit tanda kutip.
 function parseTsv(text) {
